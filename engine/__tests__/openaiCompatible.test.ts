@@ -26,6 +26,16 @@ describe('OpenAICompatibleLLMAdapter', () => {
     expect(await llm.synthesize(request)).toEqual({ claims: [{ text: '1937', evidenceIds: ['ev-1'] }] });
   });
 
+  it('ignores a <think> block before the JSON reply', () => {
+    const content = '<think>maybe {"claims":[]} or not</think>{"claims":[{"text":"1937","evidenceIds":["ev-1"]}]}';
+    expect(parseClaims(content, new Set(['ev-1']))).toEqual({ claims: [{ text: '1937', evidenceIds: ['ev-1'] }] });
+  });
+
+  it('returns null when the model was cut off mid-thought', () => {
+    const content = '<think>still thinking {"claims":[{"text":"x","evidenceIds":["ev-1"]}]}';
+    expect(parseClaims(content, new Set(['ev-1']))).toBeNull();
+  });
+
   it('drops claims citing unknown evidence', () => {
     const result = parseClaims('{"claims":[{"text":"x","evidenceIds":["ev-9"]}]}', new Set(['ev-1']));
     expect(result).toEqual({ claims: [] });

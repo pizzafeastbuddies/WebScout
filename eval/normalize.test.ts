@@ -20,6 +20,15 @@ describe('isCorrect', () => {
     expect(isCorrect('Q3 FY27', ['q3fy27'])).toBe(true);
   });
 
+  it('ignores a unit after a number, as the Match 3 brief describes', () => {
+    expect(isCorrect('94 C', ['94'])).toBe(true);
+    expect(isCorrect('94°C', ['94'])).toBe(true);
+    expect(isCorrect('686.980 d', ['686.980'])).toBe(true);
+    expect(isCorrect('940', ['94'])).toBe(false);
+    expect(isCorrect('20 July 1969', ['2'])).toBe(false);
+    expect(isCorrect('Q3 FY27', ['Q3'])).toBe(false);
+  });
+
   it('rejects a sentence, a wrong value or extra words', () => {
     expect(isCorrect('The capital is Santiago', ['Santiago'])).toBe(false);
     expect(isCorrect('Valparaiso', ['Santiago'])).toBe(false);

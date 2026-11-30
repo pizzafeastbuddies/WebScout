@@ -1,5 +1,6 @@
 import type { EngineDeps, RetrievalRequest, RetrievalResponse } from '../../engine/contract/internal';
 import type { SearchProvider } from '../../engine/discovery/search';
+import { DuckDuckGoSearchProvider } from '../../engine/discovery/providers/duckduckgo';
 import { WikimediaSearchProvider } from '../../engine/discovery/providers/wikimedia';
 import { DirectFetcher } from '../../engine/fetch/directFetcher';
 import { FixtureFetcher } from '../../engine/fetch/fixtureFetcher';
@@ -35,6 +36,7 @@ function createDeps(mode: SourceMode): EngineDeps {
 
   const searchProviders: Record<string, SearchProvider> = {
     wikimedia: new WikimediaSearchProvider(),
+    duckduckgo: new DuckDuckGoSearchProvider(),
   };
 
   return { fetcher: new DirectFetcher(), searchProviders };

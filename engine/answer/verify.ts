@@ -1,7 +1,7 @@
 import type { Candidate } from '../extract/candidate';
 import type { AnswerType, MatchType } from '../types';
 import { normalizeForMatch } from '../util/text';
-import { deriveAnswer, matchesAnswerType } from './answerType';
+import { deriveAnswer, isValueOfType } from './answerType';
 import { shapeAnswer } from './shape';
 import type { ScoredCandidate } from './select';
 
@@ -93,7 +93,7 @@ export function verifyCandidate(
   // Shaping only removes text, and is undone if the shorter answer is not still in the snippet.
   const shaped = question ? shapeAnswer(question, answerType, derived) : derived;
   const answer = shaped !== derived && groundAnswer(shaped, candidate.text).ok ? shaped : derived;
-  if (!matchesAnswerType(answer, answerType)) {
+  if (!isValueOfType(answer, answerType)) {
     return { candidate, answerType, reason: `the value does not look like a ${answerType}` };
   }
 

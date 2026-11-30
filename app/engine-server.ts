@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import type { RetrievalResponse } from '../engine/contract/internal';
 import { OpenAICompatibleLLMAdapter } from '../engine/adapters/openaiCompatible';
+import { DuckDuckGoSearchProvider } from '../engine/discovery/providers/duckduckgo';
 import { WikimediaSearchProvider } from '../engine/discovery/providers/wikimedia';
 import { DirectFetcher } from '../engine/fetch/directFetcher';
 import { runRetrieval } from '../engine/run/pipeline';
@@ -57,12 +58,12 @@ function toPayload(response: RetrievalResponse, ms: number): AnswerPayload {
 
 const deps = {
   fetcher: new DirectFetcher(),
-  searchProviders: { wikimedia: new WikimediaSearchProvider() },
+  searchProviders: { wikimedia: new WikimediaSearchProvider(), duckduckgo: new DuckDuckGoSearchProvider() },
   // Optional model. Only used when WEBSCOUT_LLM_URL is set; otherwise the extractive path runs alone.
   llm: process.env.WEBSCOUT_LLM_URL
     ? new OpenAICompatibleLLMAdapter({
         baseUrl: process.env.WEBSCOUT_LLM_URL,
-        model: process.env.WEBSCOUT_MODEL ?? 'Qwen/Qwen2.5-1.5B-Instruct',
+        model: process.env.WEBSCOUT_MODEL ?? 'openbmb/MiniCPM5-2B',
         apiKey: process.env.WEBSCOUT_LLM_KEY,
         timeoutMs: Number(process.env.WEBSCOUT_LLM_TIMEOUT_MS ?? 12_000),
       })
@@ -71,7 +72,10 @@ const deps = {
 
 async function answer(question: string, url: string | undefined): Promise<AnswerPayload> {
   const started = Date.now();
-  const run = runRetrieval({ question, startUrl: url }, deps)
+  // The engine stops reading pages and limits the model to stay inside this deadline,
+  // returning what it found. The race below stays as a last-resort backstop.
+  const runBudget = { now: Date.now, deadline: started + BUDGET_MS - 1_500 };
+  const run = runRetrieval({ question, startUrl: url }, { ...deps, budget: runBudget })
     .then((response) => toPayload(response, Date.now() - started))
     .catch(() => empty({ abstainReason: 'engine_error', ms: Date.now() - started }));
   const budget = new Promise<AnswerPayload>((done) =>

@@ -7,7 +7,7 @@ import type { AbstainReason, AnswerType, Evidence, SourceReport, TraceEvent } fr
  * The neutral internal contract.
  *
  * This is the frozen boundary between the engine and everything around it: the
- * React UI, the Supabase Edge Function, the fixture tests, and â€?later â€?the Match
+ * React UI, the Supabase Edge Function, the fixture tests, and ï¿½?later ï¿½?the Match
  * 4 harness adapter. Callers hand in a `RetrievalRequest`, they get back a
  * `RetrievalResponse`, and nothing else in the engine's implementation is exposed.
  *
@@ -78,10 +78,24 @@ export interface EngineDeps {
   searchProviders?: Partial<Record<SearchProviderId, SearchProvider>>;
   /** Optional. When absent the engine uses the extractive path only. */
   llm?: LLMAdapter;
+  /**
+   * Optional time budget for one run. When present, the run stops reading new pages
+   * before the deadline and gives the model only the time left, keeping what it has
+   * found so far. When absent, the engine never reads a clock, so identical runs stay
+   * identical (the fixture tests rely on that).
+   */
+  budget?: RunBudget;
+}
+
+export interface RunBudget {
+  /** Current time in milliseconds. Injected so tests can use a fake clock. */
+  now: () => number;
+  /** The moment (in `now()` units) by which the run must have returned. */
+  deadline: number;
 }
 
 /**
- * The engine's result. Abstention is a normal, fully-populated outcome â€?not an
+ * The engine's result. Abstention is a normal, fully-populated outcome ï¿½?not an
  * error, and never a bare empty string.
  */
 export interface RetrievalResponse {

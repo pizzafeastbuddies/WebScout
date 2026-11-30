@@ -4,7 +4,7 @@ import { selectWithModel } from '../answer/synthesize';
 import { isRejected, verifyCandidate, type RejectedCandidate, type VerifiedCandidate } from '../answer/verify';
 import { MAX_EVIDENCE_ITEMS, resolveRetrievalRequest, type RetrievalResponse, type RetrievalRunner } from '../contract/internal';
 import { extractLinks } from '../discovery/links';
-import { DEFAULT_SEARCH_LIMIT } from '../discovery/search';
+import { DEFAULT_SEARCH_LIMIT, type SearchProvider } from '../discovery/search';
 import { parseDocument, type Document } from '../dom/parseHtml';
 import type { Candidate } from '../extract/candidate';
 import { documentTitle, groundingText } from '../extract/sourceText';
@@ -13,8 +13,18 @@ import { extractTableCandidates } from '../extract/tables';
 import { extractTextCandidates } from '../extract/text';
 import { formatResponse } from '../format/result';
 import { understand } from '../query/understand';
-import type { AbstainReason, AnswerType, Evidence, SourceDiscovery, SourceReport, SearchResult, TraceEvent } from '../types';
+import type {
+  AbstainReason,
+  AnswerType,
+  Evidence,
+  FetchResult,
+  SourceDiscovery,
+  SourceReport,
+  SearchResult,
+  TraceEvent,
+} from '../types';
 import { round } from '../util/text';
+import { withinTime } from '../util/time';
 
 /**
  * The pipeline: understand → discover → fetch → extract → select → verify → format.
@@ -35,6 +45,30 @@ const SEARCH_NOISE: ReadonlySet<string> = new Set([
   'year', 'years', 'date', 'many', 'much', 'tall', 'high', 'long', 'old', 'big', 'large', 'number',
   'name', 'called', 'metres', 'meters', 'kilometres', 'percent', 'default',
 ]);
+
+/** With a time budget: time kept back for the model step and formatting. */
+const MODEL_RESERVE_MS = 6_000;
+/** With a time budget and no model: time kept back for formatting. */
+const FORMAT_RESERVE_MS = 500;
+/** With a time budget: below this, starting another search or page read is pointless. */
+const MIN_FETCH_MS = 1_500;
+
+/** Round-robin merge of result lists, first list first, never repeating a URL. */
+function interleave(lists: readonly SearchResult[][]): SearchResult[] {
+  const merged: SearchResult[] = [];
+  const seen = new Set<string>();
+  const longest = Math.max(0, ...lists.map((list) => list.length));
+  for (let index = 0; index < longest; index += 1) {
+    for (const list of lists) {
+      const result = list[index];
+      if (result && !seen.has(result.url)) {
+        seen.add(result.url);
+        merged.push(result);
+      }
+    }
+  }
+  return merged;
+}
 
 /** How many ranked candidates are put through the (more expensive) verification gate. */
 const SHORTLIST_SIZE = 25;
@@ -126,6 +160,10 @@ export const runRetrieval: RetrievalRunner = async (request, deps) => {
   const resolved = resolveRetrievalRequest(request);
   const trace: TraceEvent[] = [];
   const understanding = understand(resolved.question);
+  // Optional time budget. Without one, timeLeft() is Infinity and no clock is ever read.
+  const timeLeft = (): number =>
+    deps.budget ? deps.budget.deadline - deps.budget.now() : Number.POSITIVE_INFINITY;
+  const reserveMs = deps.llm?.enabled ? MODEL_RESERVE_MS : FORMAT_RESERVE_MS;
 
   const abstain = (
     answerType: AnswerType,
@@ -172,19 +210,42 @@ export const runRetrieval: RetrievalRunner = async (request, deps) => {
       return abstain(understanding.answerType, 'no_sources', []);
     }
 
-    trace.push({ stage: 'discover', status: 'start', detail: `Searching with ${provider.id}` });
+    const limit = Math.min(resolved.options.maxPages, DEFAULT_SEARCH_LIMIT);
+    // Search on the question's content words: a whole question ("In what year was the
+    // Eiffel Tower completed?") ranks worse than "eiffel tower completed". Words that
+    // only describe the kind of answer wanted ("year", "tall") are left out.
+    const searchWords = understanding.keywords.filter((word) => !SEARCH_NOISE.has(word));
+    const keywordQuery = searchWords.length >= 2 ? searchWords.join(' ') : resolved.question;
+    // The question's named subject ("Colosseum") finds the page about it. Its results are
+    // interleaved with the keyword results, so a page that merely shares words with the
+    // question ("Colosseum Mall") cannot crowd out the subject's own page.
+    const queries = [
+      ...new Set([understanding.subject, keywordQuery].filter((query): query is string => Boolean(query))),
+    ];
+    const searchAll = async (searcher: SearchProvider): Promise<SearchResult[]> =>
+      interleave(await Promise.all(queries.map((query) => searcher.search(query, limit))));
+    const searchTime = (): number => timeLeft() - reserveMs - MIN_FETCH_MS;
+
+    trace.push({
+      stage: 'discover',
+      status: 'start',
+      detail: `Searching with ${provider.id} for ${queries.map((query) => `"${query}"`).join(' and ')}`,
+    });
 
     let results: SearchResult[] = [];
     try {
-      const limit = Math.min(resolved.options.maxPages, DEFAULT_SEARCH_LIMIT);
-      // Search on the question's content words: a whole question ("In what year was the
-      // Eiffel Tower completed?") ranks worse than "eiffel tower completed". Words that
-      // only describe the kind of answer wanted ("year", "tall") are left out.
-      const searchWords = understanding.keywords.filter((word) => !SEARCH_NOISE.has(word));
-      const keywordQuery = searchWords.length >= 2 ? searchWords.join(' ') : resolved.question;
-      results = await provider.search(keywordQuery, limit);
+      results = (await withinTime(searchAll(provider), searchTime())) ?? [];
       if (results.length === 0 && keywordQuery !== resolved.question) {
-        results = await provider.search(resolved.question, limit);
+        results = (await withinTime(provider.search(resolved.question, limit), searchTime())) ?? [];
+      }
+      // Fallback: the Wikipedia API rate-limits quickly. DuckDuckGo is keyless, so it
+      // is the spare. Only tried when the primary yielded nothing at all.
+      if (results.length === 0 && provider.id !== 'duckduckgo') {
+        const spare = deps.searchProviders?.duckduckgo;
+        if (spare) {
+          trace.push({ stage: 'discover', status: 'start', detail: `${provider.id} found nothing; trying ${spare.id}` });
+          results = (await withinTime(searchAll(spare), searchTime())) ?? [];
+        }
       }
     } catch {
       // Providers are contractually soft. If one throws anyway, discovery simply
@@ -215,6 +276,7 @@ export const runRetrieval: RetrievalRunner = async (request, deps) => {
   // ---- FETCH + EXTRACT ----------------------------------------------------
   const reports = new Map<string, SourceReport>();
   const grounding = new Map<string, string>();
+  const titles = new Map<string, string>();
   const candidates: Candidate[] = [];
   const visited = new Set<string>();
   let fetched = 0;
@@ -222,52 +284,82 @@ export const runRetrieval: RetrievalRunner = async (request, deps) => {
 
   trace.push({ stage: 'fetch', status: 'start', detail: `Reading up to ${resolved.options.maxPages} page(s)` });
 
-  while (queue.length > 0 && visited.size < resolved.options.maxPages) {
-    const item = queue.shift();
-    if (!item || visited.has(item.url)) {
-      continue;
-    }
-    visited.add(item.url);
-
-    const result = await deps.fetcher.get(item.url);
-
-    if (!result.ok) {
-      failed += 1;
-      reports.set(item.url, {
-        url: item.url,
-        status: 'failed',
-        via: item.via,
-        error: result.error,
-        httpStatus: result.status,
-        contentType: result.contentType,
-        detail: result.detail,
-      });
-      continue;
-    }
-
-    fetched += 1;
-    const report: SourceReport = {
-      url: item.url,
-      status: 'fetched',
-      via: item.via,
-      finalUrl: result.finalUrl,
-      contentType: result.contentType,
-      bytes: result.bytes,
+  /** A page read that gives up when the budget runs out, reported like any timeout. */
+  const fetchWithin = async (url: string, ms: number): Promise<FetchResult> =>
+    (await withinTime(deps.fetcher.get(url), ms)) ?? {
+      ok: false,
+      requestedUrl: url,
+      error: 'timeout',
+      detail: 'Stopped waiting: the time budget ran out',
     };
-    reports.set(item.url, report);
 
-    const doc = parseDocument(result.body);
-    report.title = documentTitle(doc);
-    grounding.set(result.finalUrl, groundingText(doc));
+  while (queue.length > 0 && visited.size < resolved.options.maxPages) {
+    const readTime = timeLeft() - reserveMs;
+    if (readTime < MIN_FETCH_MS) {
+      trace.push({ stage: 'fetch', status: 'ok', detail: 'Stopped reading new pages: the time budget is nearly used' });
+      break;
+    }
 
-    const page = extractCandidates(doc, result.finalUrl);
-    report.candidatesFound = page.length;
-    candidates.push(...page);
+    // Take every queued page that still fits the page budget, read them all at the same
+    // time, then handle them in queue order. Same pages, same order, same result as
+    // reading them one by one, but the wait is the slowest page, not the sum of them.
+    const batch: QueueItem[] = [];
+    while (queue.length > 0 && visited.size + batch.length < resolved.options.maxPages) {
+      const next = queue.shift();
+      if (next && !visited.has(next.url) && !batch.some((item) => item.url === next.url)) {
+        batch.push(next);
+      }
+    }
+    for (const item of batch) {
+      visited.add(item.url);
+    }
+    const batchResults = await Promise.all(batch.map((item) => fetchWithin(item.url, readTime)));
 
-    if (item.depth < resolved.options.maxDepth) {
-      for (const link of extractLinks(doc, result.finalUrl, understanding.keywords)) {
-        if (!visited.has(link.url)) {
-          queue.push({ url: link.url, via: 'link', depth: item.depth + 1 });
+    for (let index = 0; index < batch.length; index += 1) {
+      const item = batch[index];
+      const result = batchResults[index];
+
+      if (!result.ok) {
+        failed += 1;
+        reports.set(item.url, {
+          url: item.url,
+          status: 'failed',
+          via: item.via,
+          error: result.error,
+          httpStatus: result.status,
+          contentType: result.contentType,
+          detail: result.detail,
+        });
+        continue;
+      }
+
+      fetched += 1;
+      const report: SourceReport = {
+        url: item.url,
+        status: 'fetched',
+        via: item.via,
+        finalUrl: result.finalUrl,
+        contentType: result.contentType,
+        bytes: result.bytes,
+      };
+      reports.set(item.url, report);
+
+      const doc = parseDocument(result.body);
+      report.title = documentTitle(doc);
+      if (report.title) {
+        titles.set(result.finalUrl, report.title);
+      }
+      grounding.set(result.finalUrl, groundingText(doc));
+
+      const page = extractCandidates(doc, result.finalUrl);
+      report.candidatesFound = page.length;
+      candidates.push(...page);
+
+      if (item.depth < resolved.options.maxDepth) {
+        for (const link of extractLinks(doc, result.finalUrl, understanding.keywords)) {
+          if (!visited.has(link.url)) {
+            queue.push({ url: link.url, via: 'link', depth: item.depth + 1 });
+          }
         }
       }
     }
@@ -367,7 +459,30 @@ export const runRetrieval: RetrievalRunner = async (request, deps) => {
   // ---- OPTIONAL MODEL STEP ------------------------------------------------
   // A model may pick the exact value from the verified passages. Its value must still
   // occur in the passage and in the page (see selectWithModel), so it cannot add facts.
-  const modelOutcome = await selectWithModel(deps.llm, understanding, verified, (url) => grounding.get(url) ?? '');
+  const modelOutcome = await selectWithModel(
+    deps.llm,
+    understanding,
+    verified,
+    { text: (url) => grounding.get(url) ?? '', title: (url) => titles.get(url) },
+    timeLeft() - FORMAT_RESERVE_MS,
+  );
+
+  if (modelOutcome.kind === 'failed') {
+    // The model was meant to pick the value and could not. A typed value (a number, a
+    // date, a version) or a table or structured cell is still a value. A prose sentence
+    // is not: as an answer it would be wrong, so the run abstains instead.
+    const best = verified[0];
+    const typed = best.answerType === 'number' || best.answerType === 'version' || best.answerType === 'date';
+    if (!typed && best.candidate.locator.kind === 'text') {
+      trace.push({
+        stage: 'verify',
+        status: 'failed',
+        detail: `Model step: ${modelOutcome.reason}; the best passage is a sentence, not a value, so no answer is given`,
+      });
+      return abstain(understanding.answerType, 'no_evidence', sources);
+    }
+    trace.push({ stage: 'verify', status: 'ok', detail: `Model step: ${modelOutcome.reason}; using the extracted value` });
+  }
 
   if (modelOutcome.kind === 'declined') {
     trace.push({ stage: 'verify', status: 'failed', detail: `Model step: ${modelOutcome.reason}` });
