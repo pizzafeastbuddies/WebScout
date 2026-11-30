@@ -60,6 +60,29 @@ describe('pipeline with a model', () => {
     expect(model.seen?.passages.length).toBeGreaterThan(0);
   });
 
+  it('shows the model each passage with its page title', async () => {
+    const model = new ScriptedModel(() => ({ claims: [{ text: 'Santiago', evidenceIds: ['ev-1'] }] }));
+    await ask(model);
+    expect(model.seen?.passages[0]?.text.startsWith('[Chile] ')).toBe(true);
+  });
+
+  it('accepts digits for a count the page spells out, and nothing looser', async () => {
+    const url = 'https://fixtures.test/mars';
+    const html = `<!doctype html><html><head><title>Mars</title></head><body><main>
+      <h1>Mars</h1><p>Mars has two moons, Phobos and Deimos.</p>
+    </main></body></html>`;
+    const askMars = (reply: string) =>
+      runRetrieval(
+        { question: 'How many moons does Mars have?', startUrl: url },
+        {
+          fetcher: new FixtureFetcher({ [url]: page(html) }),
+          llm: new ScriptedModel(() => ({ claims: [{ text: reply, evidenceIds: ['ev-1'] }] })),
+        },
+      );
+    expect((await askMars('2')).answer).toBe('2');
+    expect((await askMars('3')).answer).toBeNull();
+  });
+
   it('drops a value the model invented and abstains', async () => {
     const model = new ScriptedModel(() => ({ claims: [{ text: 'Valparaiso', evidenceIds: ['ev-1'] }] }));
     const response = await ask(model);
@@ -77,10 +100,24 @@ describe('pipeline with a model', () => {
     expect((await ask(model)).abstained).toBe(true);
   });
 
-  it('falls back to the extractive answer when the model is unreachable', async () => {
+  it('abstains rather than return a sentence when the model is unreachable', async () => {
+    // A sentence is never the value a question asks for; returning one would be a wrong answer.
     const model = new ScriptedModel(() => null);
     const response = await ask(model);
-    expect(response.answer).toContain('Santiago');
+    expect(response.answer).toBeNull();
+    expect(response.trace.some((event) => /not a value/.test(event.detail))).toBe(true);
+  });
+
+  it('keeps an extracted typed value when the model is unreachable', async () => {
+    const url = 'https://fixtures.test/bridge';
+    const html = `<!doctype html><html><head><title>Bridge</title></head><body><main>
+      <h1>Bridge</h1><p>The bridge opened in 1937 after four years of work.</p>
+    </main></body></html>`;
+    const response = await runRetrieval(
+      { question: 'In what year did the bridge open?', startUrl: url },
+      { fetcher: new FixtureFetcher({ [url]: page(html) }), llm: new ScriptedModel(() => null) },
+    );
+    expect(response.answer).toBe('1937');
   });
 });
 

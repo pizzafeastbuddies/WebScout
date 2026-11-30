@@ -52,11 +52,26 @@ export function matchesAnswerType(value: string, answerType: AnswerType): boolea
  * answer, and trimming it to a fragment would produce a claim the source does not
  * make.
  */
+/**
+ * Counts are often spelled out ("Mars has two natural satellites"). A number word is
+ * only used when a passage holds no digits at all, so "one of 206 bones" still gives 206.
+ */
+const NUMBER_WORD =
+  /\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/i;
+
+/**
+ * Like `matchesAnswerType`, but a number question also accepts a count written as a
+ * word. Ranking still uses `matchesAnswerType`, so "one of the ..." gains no type bonus.
+ */
+export function isValueOfType(value: string, answerType: AnswerType): boolean {
+  return matchesAnswerType(value, answerType) || (answerType === 'number' && NUMBER_WORD.test(value));
+}
+
 export function deriveAnswer(text: string, answerType: AnswerType): string | null {
   const pattern = patternFor(answerType);
   if (pattern === null) {
     return normalizeForMatch(text).length > 0 ? text : null;
   }
-  const match = text.match(pattern);
+  const match = text.match(pattern) ?? (answerType === 'number' ? text.match(NUMBER_WORD) : null);
   return match ? match[0].trim() : null;
 }

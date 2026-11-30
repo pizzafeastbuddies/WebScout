@@ -26,7 +26,9 @@ const SYSTEM_PROMPT =
   'Reply with JSON only: {"claims":[{"text":"<value>","evidenceIds":["ev-1"]}]}. ' +
   'The text must be the shortest exact value (a name, number, date, place or code) copied word for word from one passage. ' +
   'Never write a sentence, never add units or words that are not in the passage, never use outside knowledge. ' +
-  'For a "what year" question give only the year. Cite the id of the passage you copied it from. ' +
+  'For a "what year" question give only the year; for any other date question give the full date as written. ' +
+  'Each passage starts with its page title in [brackets]: prefer the page about the thing the question names. ' +
+  'Cite the id of the passage you copied it from. ' +
   'If the passages do not contain the answer, reply {"claims":[]}.';
 
 function trimSlash(url: string): string {
@@ -100,14 +102,21 @@ export class OpenAICompatibleLLMAdapter implements LLMAdapter {
 
 /** Keeps only well-formed claims that cite known evidence ids. */
 export function parseClaims(content: string, knownIds: ReadonlySet<string>): SynthesisResult | null {
-  const start = content.indexOf('{');
-  const end = content.lastIndexOf('}');
+  // Reasoning models (Qwen3, DeepSeek) may put <think>...</think> before the reply. Braces in
+  // that text would break the JSON slice below, so drop it. An unclosed block means the model
+  // was cut off mid-thought: nothing in it is a considered answer.
+  const reply = content.replace(/<think>[\s\S]*?<\/think>/gi, '');
+  if (/<think>/i.test(reply)) {
+    return null;
+  }
+  const start = reply.indexOf('{');
+  const end = reply.lastIndexOf('}');
   if (start < 0 || end <= start) {
     return null;
   }
   let parsed: unknown;
   try {
-    parsed = JSON.parse(content.slice(start, end + 1));
+    parsed = JSON.parse(reply.slice(start, end + 1));
   } catch {
     return null;
   }
