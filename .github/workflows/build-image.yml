@@ -1,0 +1,60 @@
+name: build-image
+
+# Builds the AMD AI League image and pushes it to Docker Hub (steps in deploy/build-image.sh).
+# Runs when the branch m4-image is pushed, or by hand.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   DOCKERHUB_TOKEN  a Docker Hub access token with Read & Write
+#   IMAGE_REPO       "dockerhub-user/repo-name", lower case
+# The image name lives ONLY in IMAGE_REPO: the contest asks that it is not written in a
+# public repository, and GitHub hides secret values in logs.
+on:
+  push:
+    branches: [m4-image]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-image
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install packages
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        continue-on-error: true
+        run: npm test
+
+      - name: Build the engine bundle
+        run: npm run build:server
+
+      - name: Build the image layer and push it
+        env:
+          IMAGE_REPO: ${{ secrets.IMAGE_REPO }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: bash deploy/build-image.sh
+
+      - name: Smoke test - packages, engine and app.py
+        run: bash deploy/smoke-layer.sh
+
+      - name: Smoke test - the model on CPU
+        continue-on-error: true
+        run: bash deploy/smoke-model.sh

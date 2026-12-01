@@ -1,21 +1,26 @@
 # Python packages for app/model_server.py, on top of the mandated ROCm base image.
 #
-# INSTALL WITH --no-deps ONLY:   pip install --no-cache-dir --no-deps -r /app/requirements.txt
-# Without --no-deps pip may replace the base image's ROCm torch with a CUDA build
-# (the Match 3 brief measured exactly that), and the model then fails at runtime.
-#
+# These go into ONE extra image layer (deploy/build-image.sh), installed with --no-deps.
 # torch is NOT listed: the base image provides it, and it must stay the +rocm build.
-# This is the complete runtime closure of transformers 5.24.1 on Linux / Python 3.14,
-# minus the packages torch itself pulls in. Tested on 2026-11-30 by installing this
-# file with --no-deps into a fresh environment that held torch only, then loading
-# openbmb/MiniCPM5-2B and answering through app/model_server.py.
+# pip must never be allowed to resolve torch (the Match 3 brief measured pip replacing
+# ROCm torch with a CUDA build). The layer is put on PYTHONPATH, so these exact,
+# tested versions are the ones that load.
+#
+# Tested on 2026-11-30 by installing this set with --no-deps beside torch 2.15 (CPU) on
+# Python 3.14, then loading openbmb/MiniCPM5-2B and answering through model_server.py.
+# Not listed because torch brings them: sympy, mpmath, networkx, setuptools.
 
-# Packages torch already brings (filelock, fsspec, jinja2, typing-extensions ...) are
-# in the base. Only typing-extensions needs a newer floor (anyio and pydantic need it).
-typing-extensions>=4.16.0
-numpy>=1.17
+# Shared with torch's own dependencies, listed so the layer does not rely on the base.
+typing-extensions==4.16.0
+filelock==4.2.4
+fsspec==2026.9.0
+jinja2==3.1.6
+markupsafe==3.0.3
+numpy==2.5.5
+packaging==26.4
+pyyaml==6.0.4
 
-# Model loading and the tokenizer: exact versions that were tested together.
+# Model loading and the tokenizer.
 transformers==5.24.1
 tokenizers==0.23.3
 safetensors==0.8.0
@@ -27,8 +32,6 @@ h11==0.16.0
 anyio==4.16.0
 idna==3.20
 truststore==0.10.5
-packaging==26.4
-pyyaml==6.0.4
 regex==2026.11.25
 tqdm==4.70.1
 

@@ -22,7 +22,7 @@ Notebook limits (from the official "All About the Challenges" PDF): 1 GPU (CDNA 
 | 45-50 | Watch VRAM | `watch -n1 'amd-smi metric --mem'` in a second terminal | Used VRAM above 1 GiB while it runs |
 | 50-80 | Run the benchmark with the model | `WEBSCOUT_LLM_URL=http://127.0.0.1:8000/v1 npm run eval` (see below) | A score and median time per question |
 | 80-110 | Repeat with 7B only if 1.5B is weak | `WEBSCOUT_MODEL=Qwen/Qwen2.5-7B-Instruct` (15 GB download) | Better score, still under 30 s per question |
-| 110-150 | Run the real container path | `bash app/start.sh`, then `python3 app/app.py --query-id q1 --query "..."` | JSON file written, under 30 s |
+| 110-150 | Run the real container path | `bash app/start.sh`, then `python3 app/app.py --find-id find_01 --query "..."` (writes `/app/output/find_01_output.json`) | JSON file written, under 30 s |
 | 150-170 | Save evidence | copy reports from `eval/results/` to persistent storage | Files saved |
 | 170 | **Press "Turn-off Session"** | open the hackathon page in a new tab | Session ended |
 
