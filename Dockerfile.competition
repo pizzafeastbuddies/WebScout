@@ -1,3 +1,8 @@
+# REFERENCE ONLY. The submission image is built by deploy/build-image.sh (run by
+# .github/workflows/build-image.yml), because the 19 GB ROCm base cannot be unpacked on a laptop
+# or a free CI disk, and GitHub's registry refuses its 18.6 GB layer. This file shows the same
+# result as a plain Dockerfile, for a machine that can build it.
+#
 # AMD AI League submission image.
 #
 # The FINAL stage must start from the mandated ROCm base (checked by layer identity).

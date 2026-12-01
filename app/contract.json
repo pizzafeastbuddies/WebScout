@@ -1,13 +1,12 @@
 {
-  "_note": "ASSUMED from Match 2/3 briefs. The Match 4 brief is not public. Edit this file, not app.py, when the real contract is known.",
+  "_note": "Match 4, from the organizers: write /app/output/<find-id>_output.json with \"answer\" (string) and \"source_urls\" (a list, may be empty). How the question text is passed is NOT documented, so app.py tries several flag names and then guesses. Edit this file, not app.py, if the field names or the path change. \"confidence\": null means the field is not written.",
   "outputDir": "/app/output",
-  "outputFile": "{queryId}_output.json",
-  "defaultQueryId": "query",
+  "outputFile": "{id}_output.json",
+  "defaultId": "find",
   "fields": {
     "answer": "answer",
-    "citations": "citations",
-    "sources": "sources",
-    "confidence": "confidence"
+    "urls": "source_urls",
+    "confidence": null
   },
   "engineUrl": "http://127.0.0.1:8765",
   "requestTimeoutSeconds": 27
