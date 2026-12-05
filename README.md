@@ -34,17 +34,18 @@ What happens when the model step does not give a value:
 
 ## How well does it work
 
-A small test of our own: 36 questions in `eval/questions.jsonl`. 33 have an answer and 3 do not. All runs used live pages on 2026-11-29.
+A small test of our own: 36 questions in `eval/questions.jsonl`. 33 have an answer and 3 do not. Both runs below used the same code (commit `2d1703d`) and live pages on 2026-12-05, one after the other. The model is the only change between them.
 
-| Run | Right (of 33) | Wrong answers given (of 36) |
-|---|---|---|
-| No model | 6 | 21 |
-| With a model (MiniCPM5-2B) | 24 | 2 |
-| With a model, after more retrieval fixes | 25 | 1 |
+| Run | Right (of 33) | Wrong answers given (of 36) | "Not sure" right (of 3) | Median time |
+|---|---|---|---|---|
+| No model | 6 | 21 | 2 | 3.0 s |
+| With a model (MiniCPM5-2B) | 24 | 0 | 3 | 6.6 s |
 
-The first two rows ran 8 minutes apart on the same retrieval code. The model step is the change between them. With a model, all 3 unanswerable questions got an empty answer, as they should. Without one, 2 of 3 did.
+The model lifts the right answers from 6 to 24. Wrong answers fall from 21 to none in this run (earlier model runs had 1 or 2). All 9 misses with the model are "not sure". The pages were read, but the model found no value in them, so WebScout said so instead of guessing. By category, names and places are all right (11 of 11). Dates, measures and tables are the weak spots (8 of 16).
 
-The saved reports are in `eval/results/`. `node eval/rescore.ts` prints the numbers for every saved run. To run the test yourself, use `npm run eval` and read `eval/README.md` first. Live pages change, so a new run can differ by a few questions. This is a sanity check, not a published benchmark.
+Earlier runs on 2026-11-29, made while the retrieval code was still changing, gave 24, 26 and 25 right with the same model. Treat 24 as about right, not exact: live pages change, and a run can move by a few questions.
+
+The saved reports are in `eval/results/`, and `eval/README.md` lists every run, including a larger model (Qwen3.8-27B: 20 right, 5 wrong answers, slower). `node eval/rescore.ts` prints the numbers from the files. To run the test yourself, use `npm run eval` and read `eval/README.md` first. This is a sanity check on questions we wrote ourselves, not a published benchmark.
 
 ## Run it
 

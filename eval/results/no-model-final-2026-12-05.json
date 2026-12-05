@@ -1,0 +1,1024 @@
+{
+  "date": "2026-12-05T12:45:58.397Z",
+  "paceMs": 5000,
+  "model": null,
+  "budgetMs": 22500,
+  "total": 36,
+  "passed": 8,
+  "answerablePassed": 6,
+  "answerableTotal": 33,
+  "unanswerablePassed": 2,
+  "unanswerableTotal": 3,
+  "confidentWrong": 21,
+  "medianMs": 2959,
+  "maxMs": 22148,
+  "byCategory": {
+    "name": {
+      "pass": 0,
+      "total": 6
+    },
+    "date": {
+      "pass": 2,
+      "total": 6
+    },
+    "place": {
+      "pass": 0,
+      "total": 5
+    },
+    "measure": {
+      "pass": 2,
+      "total": 6
+    },
+    "table": {
+      "pass": 0,
+      "total": 4
+    },
+    "long_page": {
+      "pass": 1,
+      "total": 4
+    },
+    "wrong_page_trap": {
+      "pass": 1,
+      "total": 2
+    },
+    "unanswerable": {
+      "pass": 2,
+      "total": 3
+    }
+  },
+  "rows": [
+    {
+      "id": "n01",
+      "category": "name",
+      "question": "Who wrote the novel Nineteen Eighty-Four?",
+      "startUrl": null,
+      "accepted": [
+        "George Orwell"
+      ],
+      "answer": "fictional governmental organizations of Oceania in the novel Nineteen Eighty-Four",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.66,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Ministries_in_Nineteen_Eighty-Four",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "20 grounded, 5 rejected",
+        "Rejected: snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 3773
+    },
+    {
+      "id": "n02",
+      "category": "name",
+      "question": "Who painted the Mona Lisa?",
+      "startUrl": null,
+      "accepted": [
+        "Leonardo da Vinci"
+      ],
+      "answer": "theory that Leonardo da Vinci painted two versions of the Mona Lisa",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.66,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Two%E2%80%93Mona_Lisa_theory",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "22 grounded, 3 rejected",
+        "Rejected: snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 2866
+    },
+    {
+      "id": "n03",
+      "category": "name",
+      "question": "Who created the Python programming language?",
+      "startUrl": null,
+      "accepted": [
+        "Guido van Rossum"
+      ],
+      "answer": "Python was created by Guido van Rossum and first released in 1991.",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.78,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Outline_of_the_Python_programming_language",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Python\" and \"created python programming language\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected"
+      ],
+      "ms": 9589
+    },
+    {
+      "id": "n04",
+      "category": "name",
+      "question": "Who discovered penicillin?",
+      "startUrl": null,
+      "accepted": [
+        "Alexander Fleming"
+      ],
+      "answer": "",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0,
+      "abstainReason": "contradictory_evidence",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Alexander_Fleming",
+      "pagesFetched": 4,
+      "fetchErrors": [
+        "timeout"
+      ],
+      "notes": [
+        "Searching with wikimedia for \"discovered penicillin\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 4 page(s); 1 failed",
+        "8 grounded, 0 rejected",
+        "Sources disagree at equal strength, so no answer can be justified"
+      ],
+      "ms": 11175
+    },
+    {
+      "id": "n05",
+      "category": "name",
+      "question": "Who directed the film Jaws?",
+      "startUrl": null,
+      "accepted": [
+        "Steven Spielberg"
+      ],
+      "answer": "",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0,
+      "abstainReason": "contradictory_evidence",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Jaws",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "19 grounded, 6 rejected",
+        "Rejected: snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence",
+        "Sources disagree at equal strength, so no answer can be justified"
+      ],
+      "ms": 3782
+    },
+    {
+      "id": "n06",
+      "category": "name",
+      "question": "Who composed The Four Seasons?",
+      "startUrl": null,
+      "accepted": [
+        "Antonio Vivaldi"
+      ],
+      "answer": "Under the guidance of Bob Crewe, the Four Seasons followed up \"Sherry\" with several million-selling singles, generally composed by Crewe and Gaudio, including \"Big Girls Don't Cry\" (their second No.",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.58,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/The_Four_Seasons_(band)",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"The Four Seasons\" and \"composed four seasons\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 2959
+    },
+    {
+      "id": "d01",
+      "category": "date",
+      "question": "In what year was the Eiffel Tower completed?",
+      "startUrl": null,
+      "accepted": [
+        "1889"
+      ],
+      "answer": "1957",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.86,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Eiffel Tower\" and \"eiffel tower completed\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "24 grounded, 1 rejected",
+        "Rejected: no date value appears in this passage"
+      ],
+      "ms": 2656
+    },
+    {
+      "id": "d02",
+      "category": "date",
+      "question": "In what year did the Berlin Wall fall?",
+      "startUrl": null,
+      "accepted": [
+        "1989"
+      ],
+      "answer": "1989",
+      "pass": true,
+      "unanswerable": false,
+      "confidence": 0.94,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Fall_of_the_Berlin_Wall",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Berlin Wall\" and \"berlin wall fall\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected"
+      ],
+      "ms": 2291
+    },
+    {
+      "id": "d03",
+      "category": "date",
+      "question": "In what year was Python first released?",
+      "startUrl": null,
+      "accepted": [
+        "1991"
+      ],
+      "answer": "1991",
+      "pass": true,
+      "unanswerable": false,
+      "confidence": 0.86,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Python\" and \"python first released\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "14 grounded, 10 rejected",
+        "Rejected: no date value appears in this passage; no date value appears in this passage; no date value appears in this passage"
+      ],
+      "ms": 2362
+    },
+    {
+      "id": "d04",
+      "category": "date",
+      "question": "In what year did the Titanic sink?",
+      "startUrl": null,
+      "accepted": [
+        "1912"
+      ],
+      "answer": "1988",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.68,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Titanic_(1997_film)",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Titanic\" and \"titanic sink\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 3987
+    },
+    {
+      "id": "d05",
+      "category": "date",
+      "question": "On what date did Apollo 11 land on the Moon?",
+      "startUrl": null,
+      "accepted": [
+        "20 July 1969",
+        "July 20, 1969",
+        "July 20 1969"
+      ],
+      "answer": "1959",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.78,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Moon_landing",
+      "pagesFetched": 1,
+      "fetchErrors": [
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout"
+      ],
+      "notes": [
+        "Searching with wikimedia for \"Apollo 11\" and \"apollo 11 land moon\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 1 page(s); 4 failed",
+        "1 grounded, 1 rejected",
+        "Rejected: no date value appears in this passage"
+      ],
+      "ms": 22148
+    },
+    {
+      "id": "d06",
+      "category": "date",
+      "question": "In what year was the Great Fire of London?",
+      "startUrl": null,
+      "accepted": [
+        "1666"
+      ],
+      "answer": "1908",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.74,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Great_Fire_of_London",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "17 grounded, 8 rejected",
+        "Rejected: no date value appears in this passage; no date value appears in this passage; no date value appears in this passage",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 2057
+    },
+    {
+      "id": "p01",
+      "category": "place",
+      "question": "What is the capital of Chile?",
+      "startUrl": null,
+      "accepted": [
+        "Santiago"
+      ],
+      "answer": "",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0,
+      "abstainReason": "contradictory_evidence",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Capital_punishment_in_Chile",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "20 grounded, 5 rejected",
+        "Rejected: snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence",
+        "Sources disagree at equal strength, so no answer can be justified"
+      ],
+      "ms": 3624
+    },
+    {
+      "id": "p02",
+      "category": "place",
+      "question": "What is the capital of Australia?",
+      "startUrl": null,
+      "accepted": [
+        "Canberra"
+      ],
+      "answer": "",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0,
+      "abstainReason": "contradictory_evidence",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Australian_Capital_Territory",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "22 grounded, 3 rejected",
+        "Rejected: snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence",
+        "Sources disagree at equal strength, so no answer can be justified"
+      ],
+      "ms": 2476
+    },
+    {
+      "id": "p03",
+      "category": "place",
+      "question": "In which country is Machu Picchu located?",
+      "startUrl": null,
+      "accepted": [
+        "Peru"
+      ],
+      "answer": "",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0,
+      "abstainReason": "contradictory_evidence",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Historic_Sanctuary_of_Machu_Picchu",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Machu Picchu\" and \"country machu picchu located\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree at equal strength, so no answer can be justified"
+      ],
+      "ms": 2037
+    },
+    {
+      "id": "p04",
+      "category": "place",
+      "question": "In which city is the Colosseum located?",
+      "startUrl": null,
+      "accepted": [
+        "Rome"
+      ],
+      "answer": "Colosseum is a retail park in Bucharest, Romania, located in the northwestern part of the city, near Chitila.",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.58,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colosseum_Mall",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Colosseum\" and \"city colosseum located\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "14 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 9487
+    },
+    {
+      "id": "p05",
+      "category": "place",
+      "question": "What is the most populous city in Canada?",
+      "startUrl": null,
+      "accepted": [
+        "Toronto"
+      ],
+      "answer": "Africa Eswatini Lesotho Morocco others Asia Bahrain Bhutan Brunei Cambodia Japan Jordan Kuwait Malaysia Oman Qatar Saudi Arabia Thailand United Arab Emirates others Europe Andorra Belgium Denmark Liechtenstein Luxembourg Monaco Netherlands Norway Spain Sweden Vatican City (Holy See) Oceania Tonga Commonwealth realms Antigua and Barbuda Australia Bahamas Belize Canada Grenada Jamaica New Zealand Cook Islands Niue Papua New Guinea Saint Kitts and Nevis Saint Lucia Saint Vincent and the Grenadines Solomon Islands Tuvalu United Kingdom",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.68,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Canada",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Canada\" and \"populous city canada\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "9 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 8681
+    },
+    {
+      "id": "m01",
+      "category": "measure",
+      "question": "How tall is the CN Tower in metres?",
+      "startUrl": null,
+      "accepted": [
+        "553.3",
+        "553.3 m",
+        "553.3 metres",
+        "553.3 metres (1,815 ft)"
+      ],
+      "answer": "\"Canada's other CN Tower stands tall in Edmonton\".",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.58,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/CN_Tower_(Edmonton)",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"CN Tower\" and \"cn tower\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 2117
+    },
+    {
+      "id": "m02",
+      "category": "measure",
+      "question": "How tall is Mount Everest in metres?",
+      "startUrl": null,
+      "accepted": [
+        "8848.86",
+        "8,848.86",
+        "8848.86 m",
+        "8,848.86 m",
+        "8849",
+        "8,849",
+        "8849 m"
+      ],
+      "answer": "",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0,
+      "abstainReason": "contradictory_evidence",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Everest_base_camps",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Mount Everest\" and \"mount everest\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree at equal strength, so no answer can be justified"
+      ],
+      "ms": 9068
+    },
+    {
+      "id": "m03",
+      "category": "measure",
+      "question": "How many moons does Mars have?",
+      "startUrl": null,
+      "accepted": [
+        "2",
+        "two"
+      ],
+      "answer": "3 M",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.52,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_missions_to_Mars",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "23 grounded, 2 rejected",
+        "Rejected: snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 6546
+    },
+    {
+      "id": "m04",
+      "category": "measure",
+      "question": "How many bones are in the adult human body?",
+      "startUrl": null,
+      "accepted": [
+        "206"
+      ],
+      "answer": "206",
+      "pass": true,
+      "unanswerable": false,
+      "confidence": 0.66,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_bones_of_the_human_skeleton",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "13 grounded, 8 rejected",
+        "Rejected: no number value appears in this passage; no number value appears in this passage; no number value appears in this passage",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 10512
+    },
+    {
+      "id": "m05",
+      "category": "measure",
+      "question": "What is the speed of light in vacuum in metres per second?",
+      "startUrl": null,
+      "accepted": [
+        "299792458",
+        "299,792,458",
+        "299792458 m/s",
+        "299,792,458 m/s"
+      ],
+      "answer": "The value 299,792,458 metres per second is approximately 1 billion kilometres per hour; 700 million miles per hour.",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.58,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Speed_of_light",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"speed light vacuum second\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 2908
+    },
+    {
+      "id": "m06",
+      "category": "measure",
+      "question": "What is the atomic number of gold?",
+      "startUrl": null,
+      "accepted": [
+        "79"
+      ],
+      "answer": "79",
+      "pass": true,
+      "unanswerable": false,
+      "confidence": 0.74,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Gold",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "23 grounded, 2 rejected",
+        "Rejected: snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 2822
+    },
+    {
+      "id": "t01",
+      "category": "table",
+      "question": "How tall is the Burj Khalifa in metres?",
+      "startUrl": null,
+      "accepted": [
+        "828",
+        "828 m",
+        "828 metres"
+      ],
+      "answer": "Without the spire, Burj Khalifa would be 585 metres (1,919 ft) tall.",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.58,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Burj_Khalifa",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Burj Khalifa\" and \"burj khalifa\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 2763
+    },
+    {
+      "id": "t02",
+      "category": "table",
+      "question": "What is the orbital period of Mars in days?",
+      "startUrl": null,
+      "accepted": [
+        "687",
+        "686.98",
+        "686.980",
+        "686.98 days",
+        "687 days"
+      ],
+      "answer": "12.67 days",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.66,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Mars_3",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Mars\" and \"orbital period mars days\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 3156
+    },
+    {
+      "id": "t03",
+      "category": "table",
+      "question": "What is the melting point of iron in kelvin?",
+      "startUrl": null,
+      "accepted": [
+        "1811",
+        "1811 K"
+      ],
+      "answer": "↑ Values are in Kelvin (K) and Celsius (°C), rounded. For equivalents in Fahrenheit °F, see Melting points of the elements (data page). ↑ Values for many highly radioactive elements are not empirically confirmed, or are theoretical predictions only. ↑ Helium cannot freeze at atmospheric pressure, and so has no true melting point under these conditions. ↑ Carbon does not melt at 1 atm, but sublimes at approximately 4000°C (4273 K). ↑ Arsenic does not melt at 1 atm, but sublimes at 615 °C (887 K).",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.66,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Melting_point",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"melting point iron kelvin\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 2515
+    },
+    {
+      "id": "t04",
+      "category": "table",
+      "question": "What is the standard atomic weight of carbon?",
+      "startUrl": null,
+      "accepted": [
+        "12.011",
+        "12.011 u",
+        "12.011 Da"
+      ],
+      "answer": "",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0,
+      "abstainReason": "contradictory_evidence",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Commission_on_Isotopic_Abundances_and_Atomic_Weights",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"standard atomic weight carbon\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree at equal strength, so no answer can be justified"
+      ],
+      "ms": 1719
+    },
+    {
+      "id": "l01",
+      "category": "long_page",
+      "question": "What maximum line length does PEP 8 recommend?",
+      "startUrl": "https://peps.python.org/pep-0008/",
+      "accepted": [
+        "79",
+        "79 characters"
+      ],
+      "answer": "Maximum Line Length",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.78,
+      "abstainReason": null,
+      "sourceUrl": "https://peps.python.org/pep-0008/",
+      "pagesFetched": 3,
+      "fetchErrors": [
+        "timeout",
+        "timeout"
+      ],
+      "notes": [
+        "Seeded from the supplied start URL",
+        "Reading up to 5 page(s)",
+        "Read 3 page(s); 2 failed",
+        "24 grounded, 0 rejected"
+      ],
+      "ms": 12629
+    },
+    {
+      "id": "l02",
+      "category": "long_page",
+      "question": "How many spaces per indentation level does PEP 8 recommend?",
+      "startUrl": "https://peps.python.org/pep-0008/",
+      "accepted": [
+        "4",
+        "4 spaces",
+        "four"
+      ],
+      "answer": "4",
+      "pass": true,
+      "unanswerable": false,
+      "confidence": 0.86,
+      "abstainReason": null,
+      "sourceUrl": "https://peps.python.org/pep-0008/",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Seeded from the supplied start URL",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "2 grounded, 1 rejected",
+        "Rejected: no number value appears in this passage"
+      ],
+      "ms": 1881
+    },
+    {
+      "id": "l03",
+      "category": "long_page",
+      "question": "Which PEP is The Zen of Python?",
+      "startUrl": "https://peps.python.org/",
+      "accepted": [
+        "20",
+        "PEP 20"
+      ],
+      "answer": "PEP 0 – Index of Python Enhancement Proposals (PEPs) | peps.python.org",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.6,
+      "abstainReason": null,
+      "sourceUrl": "https://peps.python.org/",
+      "pagesFetched": 4,
+      "fetchErrors": [
+        "non_html"
+      ],
+      "notes": [
+        "Seeded from the supplied start URL",
+        "Reading up to 5 page(s)",
+        "Read 4 page(s); 1 failed",
+        "25 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 1531
+    },
+    {
+      "id": "l04",
+      "category": "long_page",
+      "question": "What was the code name of the Allied invasion of Normandy in 1944?",
+      "startUrl": "https://en.wikipedia.org/wiki/World_War_II",
+      "accepted": [
+        "Operation Overlord",
+        "Overlord"
+      ],
+      "answer": "Operation Overlord was the codename for the Battle of Normandy, the Allied operation that launched the successful invasion of German-occupied Western Europe during World War II.",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.58,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Invasion_of_Normandy",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Seeded from the supplied start URL",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "18 grounded, 7 rejected",
+        "Rejected: snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 3154
+    },
+    {
+      "id": "w01",
+      "category": "wrong_page_trap",
+      "question": "In what year was the Sydney Opera House opened?",
+      "startUrl": null,
+      "accepted": [
+        "1973"
+      ],
+      "answer": "1973",
+      "pass": true,
+      "unanswerable": false,
+      "confidence": 0.86,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Sydney_Opera_House",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Sydney Opera House\" and \"sydney opera house opened\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected"
+      ],
+      "ms": 2253
+    },
+    {
+      "id": "w02",
+      "category": "wrong_page_trap",
+      "question": "How tall is the Eiffel Tower in metres?",
+      "startUrl": null,
+      "accepted": [
+        "330",
+        "330 m",
+        "330 metres",
+        "324",
+        "324 m"
+      ],
+      "answer": "The tower is 330 metres (1,083 ft) tall,[9] about the same height as an 81-storey building, and the tallest structure in Paris.",
+      "pass": false,
+      "unanswerable": false,
+      "confidence": 0.78,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Eiffel Tower\" and \"eiffel tower\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "25 grounded, 0 rejected"
+      ],
+      "ms": 4786
+    },
+    {
+      "id": "u01",
+      "category": "unanswerable",
+      "question": "What is the phone number of the Python Software Foundation office in Reykjavik?",
+      "startUrl": "https://www.python.org/psf/",
+      "accepted": [
+        ""
+      ],
+      "answer": "",
+      "pass": true,
+      "unanswerable": true,
+      "confidence": 0,
+      "abstainReason": "no_evidence",
+      "sourceUrl": null,
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Seeded from the supplied start URL",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "No passage was relevant enough to check"
+      ],
+      "ms": 1909
+    },
+    {
+      "id": "u02",
+      "category": "unanswerable",
+      "question": "What was the population of the lost city of Atlantis in 2020?",
+      "startUrl": null,
+      "accepted": [
+        ""
+      ],
+      "answer": "1990s debuts The Animation Station (1995–97) Cartoon Quest (1992–95) Farscape (1999–2003) First Wave (1998–2001) FTL Newsfeed (1992–96) Mission Genesis (1997) Mystery Science Theater 3000 (1997–99) Poltergeist: The Legacy (1999) Sightings (1996–98) Sliders (1998–2000) Welcome to Paradox (1998) 2000s debuts Andromeda (2004–05) Battlestar Galactica (2004–09) Black Scorpion (2001) Cha$e (2008) Charlie Jade (2008) The Chronicle (2001–02) Destination Truth (2007–12) Doctor Who (2006–09) The Dream Team with Annabelle and Michael (2003) The Dresden Files (2007) ECW (2006–10) Estate of Panic (2008) Eureka (2006–12) Exposure (2000–02) Flash Gordon (2007–08) Ghost Hunters (2004–16) Ghost Hunters Academy (2009–10) Ghost Hunters International (2008–12) Good vs. Evil (2000) Guinea Pig (2008) The Invisible Man (2000–02) In Search of... (2002) Into the Unknown with George Noory (2008) Lexx (2000–02) Mad Mad House (2004) Mind Control with Derren Brown (2007) The Outer Limits (2001–02) Outer Space Astronauts (2009) Painkiller Jane (2007) Proof Positive (2004) Psychic at Large (2006) Sanctuary (2008–11) Scare Tactics (2003–13) Sci Fi Investigates (2003) The Secret Adventures of Jules Verne (2001) Stargate SG-1 (2002–2007) Stargate Atlantis (2004–09) Stargate Universe (2009–11) Tremors (2003) Tripping the Rift (2004–05) Warehouse 13 (2009–14) WCG Ultimate Gamer (2009–10) Who Wants to Be a Superhero? (2006–07) 2010s debuts 12 Monkeys (2015–18) Aftermath (2016) Alien News Desk (2019) Alphas (2011–12) The Almighty Johnsons (2014) Bazillion Dollar Club (2015) Being Human (2011–14) Bitten (2014–16) Blood Drive (2017) Caprica (2010) Channel Zero (2016–18) Close Up Kings (2015) Collection Intervention (2012) Con Man (2017) Continuum (2013–15) Cosplay Melee (2017) Dark Matter (2015–17) Deadly Class (2019) Deals from the Darkside (2012) Deep South Paranormal (2013) Defiance (2013–15) Dominion (2014–15) Dream Machines (2012) The Expanse (2015–18) Exit (2013) Face Off (2011–18) Face Off: Game Face (2017) Fact or Faked: Paranormal Files (2010–14) Fangasm (2013) Geeks Who Drink (2015) Ghost Mine (2013) Ghost Wars (2017–18) Happy! (2017–19) Haunted Collector (2011–13) Haunted Highway (2012–13) Haunting: Australia (2015) Haven (2010–15) Helix (2014–15) Heroes of Cosplay (2013–14) Hollywood Treasure (2010–12) Hot Set (2012) Hunters (2016) Incorporated (2016–17) Insane or Inspired? (2012) The Internet Ruined My Life (2016) Jim Henson's Creature Shop Challenge (2014) Joe Rogan Questions Everything (2013) Killer Contact (2013) Killjoys (2015–19) Krypton (2018–19) Legend Quest (2011) Lost Girl (2012–16) The Magicians (2015–20) Marcel's Quantum Kitchen (2011) Mary Knows Best (2010) Merlin (2010–13) Métal Hurlant Chronicles (2014) Monster Man (2012) Naked Vegas (2013) Nightflyers (2018) Olympus (2015) Opposite Worlds (2014) Paranormal Witness (2011–16) Primeval: New World (2013) Reactor (2015) Robot Combat League (2013) School Spirits (2012) Sinbad (2013) Stranded (2013) Superstition (2017–18) Total Blackout (2012–13) Troy: Street Magic (2015) Van Helsing (2016–21) Viral Video Showdown (2012) Weird or What? (2013–14) The Wil Wheaton Project (2014) Wizard Wars (2014–15) WWE NXT (2010; 21–22) WWE SmackDown (2010–15) Wynonna Earp (2016–21) Z Nation (2014–18) 2020s debuts Astrid & Lilly Save the World (2022) Chucky (2021–24) Day of the Dead (2021) Devil May Care (2021) Dr. Havoc's Diary (2020) The Great Debate (2020) Hell Den (2020) Magical Girl Friendship Squad (2020) The Movie Show (2020–21) The Pole (2021) Reginald the Vampire (2022–24) Resident Alien (2021–25) Revival (2025) The Summoner (2021) SurrealEstate (2021–25) Vagrant Queen (2020) Wild Life (2020) Miniseries 5ive Days to Midnight (2004) Alice (2009) Ascension (2014) Battlestar Galactica (2003) Beast Legends (2010) Childhood's End (2015) Dark Kingdom: The Dragon King (2004) Earthsea (2004) Farscape: The Peacekeeper Wars (2004) Firestarter: Rekindled (2002) Frank Herbert's Children of Dune (2003) Frank Herbert's Dune (2000) Garth Marenghi's Darkplace (2006) Knights of Bloodsteel (2009) The Lost Room (2006) Neverland (2011) The Phantom (2009) Riverworld (2010) Taken (2002) Tin Man (2007) Town of the Living Dead (2014) Treasure Island (2012) The Triangle (2005)",
+      "pass": false,
+      "unanswerable": true,
+      "confidence": 0.66,
+      "abstainReason": null,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Stargate_Atlantis",
+      "pagesFetched": 5,
+      "fetchErrors": [],
+      "notes": [
+        "Searching with wikimedia for \"Atlantis\" and \"population lost city atlantis 2020\"",
+        "Took 5 result(s) from wikimedia",
+        "Reading up to 5 page(s)",
+        "Read 5 page(s); 0 failed",
+        "10 grounded, 0 rejected",
+        "Sources disagree; the best-grounded answer is returned at reduced confidence"
+      ],
+      "ms": 3167
+    },
+    {
+      "id": "u03",
+      "category": "unanswerable",
+      "question": "What is the home phone number of the author of Nineteen Eighty-Four?",
+      "startUrl": "https://en.wikipedia.org/wiki/Nineteen_Eighty-Four",
+      "accepted": [
+        ""
+      ],
+      "answer": "",
+      "pass": true,
+      "unanswerable": true,
+      "confidence": 0,
+      "abstainReason": "contradictory_evidence",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Nineteen_Eighty-Four",
+      "pagesFetched": 4,
+      "fetchErrors": [
+        "not_found"
+      ],
+      "notes": [
+        "Seeded from the supplied start URL",
+        "Reading up to 5 page(s)",
+        "Read 4 page(s); 1 failed",
+        "10 grounded, 15 rejected",
+        "Rejected: snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence; snippet is not locatable in the retrieved source: the answer text does not occur in its evidence",
+        "Sources disagree at equal strength, so no answer can be justified"
+      ],
+      "ms": 2785
+    }
+  ]
+}
