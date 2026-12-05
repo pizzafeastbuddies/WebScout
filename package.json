@@ -14,6 +14,8 @@
     "build:server": "vite build --config app/vite.server.config.ts",
     "preask": "vite build --config app/vite.server.config.ts --logLevel error",
     "ask": "node app/ask.ts",
+    "preweb": "vite build --logLevel error && vite build --config app/vite.server.config.ts --logLevel error",
+    "web": "node app/web.ts",
     "test:app": "python -m unittest discover -s app -p test_*.py"
   },
   "dependencies": {

@@ -28,6 +28,23 @@ if (mode === 'crash') {
     if (request.url === '/healthz') {
       return send(response, 200, { status: 'ok' });
     }
+    // For the web launcher tests: the settings this process was started with. The key is
+    // reported as "yes" or "no", never its value.
+    if (request.method === 'GET' && request.url === '/env') {
+      return send(response, 200, {
+        page: process.env.WEBSCOUT_STATIC_DIR ?? '',
+        port: process.env.WEBSCOUT_PORT ?? '',
+        llm: process.env.WEBSCOUT_LLM_URL ?? '',
+        model: process.env.WEBSCOUT_MODEL ?? '',
+        key: process.env.WEBSCOUT_LLM_KEY ? 'yes' : 'no',
+      });
+    }
+    // Ends this process a moment after replying, to test a launcher that loses its engine.
+    if (request.method === 'GET' && request.url === '/die') {
+      response.end('bye');
+      setTimeout(() => process.exit(5), 50);
+      return;
+    }
     if (request.method === 'POST' && request.url === '/answer') {
       let raw = '';
       request.on('data', (chunk) => {

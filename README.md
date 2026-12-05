@@ -53,20 +53,38 @@ Built and tested on Node 24.
 
 ```bash
 npm install
-npm run dev         # the web page, at http://localhost:3000
+npm run web         # the web page with the local engine (start here)
 npm run ask         # ask a sample question from the command line
+npm run dev         # the web page alone, for working on it, at http://localhost:3000
 npm test            # engine tests
 npm run typecheck   # type check
 npm run test:app    # Python tests for app/app.py
 npm run build       # production build of the web page
 ```
 
-Try these in the web page:
+## Use the web page
 
-- Demo mode (works offline): "What is the peak throughput in Chile?"
-- Live mode: "What is the capital of Chile?"
+```bash
+npm run web
+```
 
-The web page runs the engine inside the browser and does not use a model.
+This builds the page and the engine, starts the engine on this computer, and prints an address, usually `http://127.0.0.1:8765`. Open it. The page chooses "The local engine" for you. Press Ctrl+C in the terminal to stop.
+
+The page has three sources:
+
+| Source | What it does | Uses a model? |
+|---|---|---|
+| Saved page snapshots | Reads a small set of saved pages. Works offline. | No |
+| The live web | The browser reads pages itself, so it only reaches sites that allow browsers to read them (CORS). | No |
+| The local engine | Sends the question to the engine on this computer. It can read any page. | When a key is set |
+
+The model is set up the same way as for `npm run ask`, described below. The key stays in the engine on your computer. It is never sent to the page. To start without a model, run `npm run web -- --no-model`.
+
+The engine listens on this computer only, and it serves the page itself. It refuses a request from any other website, so only the page it gives out can use it.
+
+`npm run dev` shows the page alone, for working on it. There the first two sources work and the local engine shows "Not available here", because the engine comes with `npm run web`.
+
+Try these in the saved snapshots: "What is the peak throughput in Chile?" (a table cell) and "What is the peak throughput of the Nimbus Relay in Antarctica?" (a correct "not sure").
 
 ## Ask from the command line
 
@@ -103,20 +121,22 @@ $env:WEBSCOUT_LLM_KEY = "your-key-here"   # keep keys out of git
 npm run ask -- "Who painted the Mona Lisa?"
 ```
 
-WebScout checks the endpoint first. If the check fails, it says why and runs without the model. With no key at all, the engine still runs, with weaker answers. `npm run ask` needs Node 22.18 or newer.
+WebScout checks the endpoint first. If the check fails, it says why and runs without the model. With no key at all, the engine still runs, with weaker answers. `npm run ask` and `npm run web` need Node 22.18 or newer.
 
-These settings control the model. They work for `npm run ask` and for the engine server below.
+These settings control the model. They work for `npm run web`, for `npm run ask` and for the engine server below.
 
 | Variable | Meaning | Default |
 |---|---|---|
 | `WEBSCOUT_LLM_KEY` | API key, if the endpoint needs one. | none |
-| `WEBSCOUT_LLM_URL` | Base URL of an OpenAI-compatible endpoint. The engine server needs it to use a model. `npm run ask` fills in AMD Token Lab when only a key is set. | not set |
-| `WEBSCOUT_MODEL` | Model name at that endpoint. | `MiniCPM5-2B` for `npm run ask` on Token Lab, `openbmb/MiniCPM5-2B` in the engine server |
+| `WEBSCOUT_LLM_URL` | Base URL of an OpenAI-compatible endpoint. The engine server needs it to use a model. `npm run web` and `npm run ask` fill in AMD Token Lab when only a key is set. | not set |
+| `WEBSCOUT_MODEL` | Model name at that endpoint. | `MiniCPM5-2B` for `npm run web` and `npm run ask` on Token Lab, `openbmb/MiniCPM5-2B` in the engine server |
 | `WEBSCOUT_LLM_TIMEOUT_MS` | Time limit for the model call. | `12000` |
 
 ### Run the engine server yourself
 
 `app/app.py` is the contest entry point. It asks a running engine server and writes a JSON file with `answer` and `source_urls`.
+
+The server has three routes: `GET /healthz` (is it up, and which model), `POST /answer` (the short answer that `app.py` uses) and `POST /retrieve` (the full result that the web page uses). Set `WEBSCOUT_STATIC_DIR` to the `dist` folder and it serves the built web page too. `npm run web` does that for you.
 
 1. Build the server:
 
@@ -145,7 +165,8 @@ These settings control the model. They work for `npm run ask` and for the engine
 
 ## Limits and status
 
-- **The web page is limited by browser rules (CORS).** A browser can only read sites that allow it, so live mode there reaches a small set of sites. The command-line engine runs on Node and does not have this limit.
+- **"The live web" source is limited by browser rules (CORS).** A browser can only read sites that allow it, so that source reaches a small set of sites. "The local engine" and `npm run ask` run on Node and do not have this limit.
+- **The local engine only works on this computer.** It listens on 127.0.0.1 and is meant for you, not for a public website. A hosted version would need its own guard against abuse.
 - **Only HTML and plain text.** Pages that need JavaScript to show their content are not read. PDFs are skipped.
 - **Search is Wikimedia first.** DuckDuckGo is a spare and may be blocked on some networks. For any other site, give a start URL.
 - **The AMD AI League Match 4 image was not finished in time.** The ROCm container files (`Dockerfile.competition`, `deploy/build-image.sh`, `app/model_server.py`) are written but have never been built or run. The model step has only been tested through a hosted API (AMD Token Lab).
@@ -162,7 +183,7 @@ These settings control the model. They work for `npm run ask` and for the engine
 | `engine/` | The answer pipeline, in TypeScript. It runs in the browser and in Node. |
 | `engine/__tests__/` | Tests and sample pages. |
 | `src/` | The React web page. |
-| `app/` | The one-command demo (`ask.ts`), the contest client (`app.py`), the engine server, and the contest container's model server. |
+| `app/` | The one-command demos (`ask.ts`, `web.ts`), the contest client (`app.py`), the engine server, and the contest container's model server. |
 | `eval/` | The 36-question test, its scorer, and saved reports. |
 | `deploy/` | nginx config, and the AMD GPU (ROCm) guide and scripts. |
 
