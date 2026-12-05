@@ -200,9 +200,8 @@ describe('neutral response contract', () => {
  * Mechanical enforcement of the project's central constraint.
  *
  * Reads every runtime file under `engine/` (excluding this test directory) and
- * fails if any of them reaches for React, Supabase, or a Node/Deno-only API. A
- * violation is caught here, in CI, instead of when the engine is first copied
- * into the Edge Function or the AMD container.
+ * fails if any of them reaches for React or a Node-only or Deno-only API. A
+ * violation is caught here, instead of when the engine is first run somewhere new.
  */
 const ENGINE_SOURCES = import.meta.glob(['../**/*.ts', '!../__tests__/**'], {
   query: '?raw',
@@ -265,7 +264,7 @@ describe('engine portability', () => {
     expect(paths).toContain('../dom/parseHtml.ts');
   });
 
-  it('imports neither React nor Supabase, and no Node/Deno-only APIs', () => {
+  it('imports no React, and no Node-only or Deno-only APIs', () => {
     const findings: string[] = [];
 
     for (const [path, source] of RUNTIME_SOURCES) {

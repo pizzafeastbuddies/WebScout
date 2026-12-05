@@ -5,13 +5,13 @@ import type { Fetcher } from './fetcher';
  * A `Fetcher` backed by saved HTML instead of the network.
  *
  * This is what makes the whole retrieval pipeline testable and demonstrable with
- * no network, no Supabase and no credentials. It is also how failure paths are
+ * no network and no credentials. It is also how failure paths are
  * exercised: a URL can be registered as a timeout, a 403, or a non-HTML response,
  * so the pipeline's error handling is tested without needing a flaky real server.
  *
  * The fixture bodies are plain strings supplied by the caller, which keeps this
  * file free of any filesystem access — important, because `engine/` must run in
- * the browser and in Deno as well as in Node. Loading saved files into strings is
+ * the browser as well as in Node. Loading saved files into strings is
  * the test harness's job (see `engine/__tests__/fixtures/index.ts`).
  */
 

@@ -36,8 +36,8 @@ import { withinTime } from '../util/time';
  *
  * The orchestrator owns no network code and no runtime-specific API: it talks to
  * the injected `Fetcher` and `SearchProvider` only. That is what lets the identical
- * file drive fixtures in a test, live HTTP behind the Edge Function, and the AMD
- * container.
+ * file drive fixtures in a test, live HTTP in the browser, and live HTTP in the
+ * engine server on Node.
  */
 
 /** Words that describe the SHAPE of the answer wanted, not the subject: useless in a search query. */

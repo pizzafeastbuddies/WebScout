@@ -8,15 +8,14 @@ import type { DefaultTreeAdapterMap } from 'parse5';
  * WHY THIS FILE EXISTS
  * ---------------------------------------------------------------------------
  * The obvious way to read HTML is the browser's `DOMParser`. It is the wrong
- * choice here: `DOMParser` does not exist in Node and is not reliably available in
- * Deno, so using it would make the engine work in the browser and fail inside the
- * Supabase Edge Function and the fixture tests.
+ * choice here: `DOMParser` does not exist in Node, so using it would make the
+ * engine work in the browser and fail in the engine server and the fixture tests.
  *
  * The engine therefore uses `parse5`, a spec-compliant, dependency-free, pure-JS
- * parser that runs unchanged in all three runtimes and tolerates the malformed
+ * parser that runs unchanged in the browser and in Node, and tolerates the malformed
  * markup real websites actually serve. Keeping it behind this one module means
- * swapping parser later (or replacing it with a native one inside the AMD
- * container) touches a single file rather than every extraction module.
+ * swapping parser later (or replacing it with a native one) touches a single
+ * file rather than every extraction module.
  *
  * Extraction code imports tree types and helpers from here, never from `parse5`
  * directly.

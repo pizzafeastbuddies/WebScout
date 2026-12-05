@@ -1,0 +1,7 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>WebScout</title>
+  <rect width="32" height="32" rx="7" fill="#0f172a"/>
+  <circle cx="14" cy="14" r="7.5" stroke="#22c55e" stroke-width="2.6"/>
+  <path d="M10.6 14.2l2.6 2.7 4.5-5.2" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19.8 19.8l5.7 5.7" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+</svg>

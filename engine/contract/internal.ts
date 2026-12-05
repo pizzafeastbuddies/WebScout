@@ -7,14 +7,13 @@ import type { AbstainReason, AnswerType, Evidence, SourceReport, TraceEvent } fr
  * The neutral internal contract.
  *
  * This is the frozen boundary between the engine and everything around it: the
- * React UI, the Supabase Edge Function, the fixture tests, and �?later �?the Match
- * 4 harness adapter. Callers hand in a `RetrievalRequest`, they get back a
- * `RetrievalResponse`, and nothing else in the engine's implementation is exposed.
+ * React page, the engine server, the benchmark and the fixture tests. Callers hand
+ * in a `RetrievalRequest`, they get back a `RetrievalResponse`, and nothing else in
+ * the engine's implementation is exposed.
  *
- * Keeping this contract neutral is what allows the same engine to run in the
- * browser, in Deno, and in the AMD container, and it is what confines the
- * unverified Match 4 schema to a single future adapter file
- * (`engine/contract/match4.ts`) instead of leaking through the whole codebase.
+ * Keeping this contract neutral is what lets the same engine run in the browser
+ * and in Node. It is also what keeps the contest's output format out of the
+ * engine: that format lives in `app/app.py` and `app/contract.json`.
  */
 
 /** How much work one run is allowed to do. All values are resolved and clamped before use. */
@@ -95,7 +94,7 @@ export interface RunBudget {
 }
 
 /**
- * The engine's result. Abstention is a normal, fully-populated outcome �?not an
+ * The engine's result. Abstention is a normal, fully-populated outcome. It is not an
  * error, and never a bare empty string.
  */
 export interface RetrievalResponse {
@@ -116,8 +115,8 @@ export interface RetrievalResponse {
 }
 
 /**
- * The engine entrypoint signature. Implemented by `engine/run/pipeline.ts` (task 2)
- * and called by every transport: in-browser, Edge Function, or test harness.
+ * The engine entrypoint signature. Implemented by `engine/run/pipeline.ts` and
+ * called by every transport: the browser, the engine server, or a test.
  */
 export type RetrievalRunner = (
   request: RetrievalRequest,

@@ -1,7 +1,9 @@
 {
-  "name": "my-app",
+  "name": "webscout",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Retrieval-augmented web question answering. Finds the exact answer on web pages, shows its proof, and says not sure when it cannot.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",

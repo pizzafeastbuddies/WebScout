@@ -4,6 +4,17 @@ WebScout answers a question from web pages. It shows the evidence and the source
 
 It works like retrieval-augmented question answering, with one difference: the language model never writes the answer. It can only pick a value from text the engine already retrieved, and the engine checks that value against the page. Without a model the engine still runs, with weaker results.
 
+## Try it
+
+```bash
+git clone https://github.com/pizzafeastbuddies/WebScout.git
+cd WebScout
+npm install
+npm run web
+```
+
+Open the address it prints. You need Node.js 22.18 or newer (built and tested on Node 24). With no model key, answers are weaker: see [How well does it work](#how-well-does-it-work), and [Ask from the command line](#ask-from-the-command-line) for how to turn a model on.
+
 ## How it works
 
 1. **Understand** the question and the kind of answer it wants (a name, a date, a number).
@@ -49,7 +60,7 @@ The saved reports are in `eval/results/`, and `eval/README.md` lists every run, 
 
 ## Run it
 
-Built and tested on Node 24.
+All the commands:
 
 ```bash
 npm install
@@ -173,7 +184,7 @@ The server has three routes: `GET /healthz` (is it up, and which model), `POST /
 
 ## Deploy
 
-- **Web page on CPU.** `docker compose up --build` serves the built page with nginx on port 80. Tested on CPU.
+- **Web page on CPU.** `docker compose up --build` serves the built page with nginx on port 80. Tested on CPU. This image has no engine, so only the first two sources work.
 - **AMD GPU (ROCm).** See [deploy/AMD_GPU.md](deploy/AMD_GPU.md). The guide and `docker-compose.gpu.yml` are written. They have never been run on an AMD GPU.
 
 ## Project layout

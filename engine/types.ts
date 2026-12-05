@@ -4,21 +4,22 @@
  * ---------------------------------------------------------------------------
  * PORTABILITY (the central constraint of this project)
  * ---------------------------------------------------------------------------
- * Everything under `engine/` must run unchanged in three very different places:
+ * Everything under `engine/` must run unchanged in two different places:
  *
- *   1. the browser bundle (React app),
- *   2. a Supabase Edge Function (Deno),
- *   3. Node, inside the deterministic fixture tests.
+ *   1. the browser bundle (the React page),
+ *   2. Node (the engine server, the benchmark, and the fixture tests).
  *
- * Therefore NOTHING under `engine/` may import `react`, anything from
- * `@supabase/*`, or any Node/Deno-only API (`node:*`, `fs`, `path`, `process`,
- * `Deno.*`). Only standard web APIs are allowed: `fetch`, `URL`, `Response`,
- * `TextEncoder`, `AbortController`, and the portable `parse5` parser via
- * `engine/dom/parseHtml.ts`.
+ * It is also kept free of Node-only and Deno-only APIs, so it could run in other
+ * places too, but nothing else is built.
+ *
+ * Therefore NOTHING under `engine/` may import `react`, or any Node-only or
+ * Deno-only API (`node:*`, `fs`, `path`, `process`, `Deno.*`). Only standard web
+ * APIs are allowed: `fetch`, `URL`, `Response`, `TextEncoder`, `AbortController`,
+ * and the portable `parse5` parser via `engine/dom/parseHtml.ts`.
  *
  * `engine/__tests__/foundation.test.ts` enforces this mechanically by scanning
  * every runtime file under `engine/`, so a violation fails the test suite rather
- * than being discovered later inside the AMD container.
+ * than being discovered later, when the engine runs somewhere new.
  *
  * ---------------------------------------------------------------------------
  * DETERMINISM
