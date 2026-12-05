@@ -1,21 +1,19 @@
 import type { AnswerType } from '../types';
 
 /**
- * Optional language-model synthesis.
+ * Optional language-model step.
  *
- * ---------------------------------------------------------------------------
- * THIS IS DELIBERATELY NOT USED BY THE MVP.
- * ---------------------------------------------------------------------------
- * WebScout's MVP is deterministic and extractive: answers are lifted verbatim from
- * retrieved pages, so every answer is locatable in its source. No model, no API
- * key, no secret, no paid API.
+ * The model is OFF by default: the extractive pipeline runs alone unless a caller
+ * passes an adapter in `EngineDeps.llm`. The web page never does. The engine server
+ * (`app/engine-server.ts`) and the benchmark runner (`eval/run.eval.ts`) do, when
+ * `WEBSCOUT_LLM_URL` is set. With no model, no API key is needed.
  *
- * The interface exists so a model can be added later WITHOUT touching the core
- * pipeline. It is shaped the way it is for one reason: a generated answer is only
+ * The interface is shaped the way it is for one reason: a model's answer is only
  * trustworthy if it is tied to the exact evidence it came from. Every claim must
- * carry the ids of the evidence supporting it, and the pipeline re-checks those
- * strings against the evidence at the verification gate. A model therefore cannot
- * introduce an ungrounded answer, only a different reading of grounded text.
+ * carry the ids of the evidence supporting it. `selectWithModel`
+ * (`engine/answer/synthesize.ts`) re-checks the claim's text against that passage
+ * and against the full page. A model therefore cannot introduce an ungrounded
+ * answer, only a different reading of grounded text.
  */
 
 /** A passage offered to the model, already retrieved and identified. */
@@ -51,8 +49,9 @@ export interface LLMAdapter {
 }
 
 /**
- * The only adapter the MVP ships. Always declines, which keeps the extractive path
- * the single code path through the pipeline.
+ * A stand-in that always declines. With it, or with no adapter at all, the
+ * extractive path is the only code path through the pipeline. The real adapter is
+ * `OpenAICompatibleLLMAdapter` in `./openaiCompatible`.
  */
 export class NoopLLMAdapter implements LLMAdapter {
   readonly id = 'noop';

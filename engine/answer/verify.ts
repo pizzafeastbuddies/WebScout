@@ -17,9 +17,9 @@ import type { ScoredCandidate } from './select';
  *      cannot be answered by a sentence);
  *   3. the answer string must occur inside the evidence snippet it cites.
  *
- * There is no bypass. If an LLM adapter is added later, its output is fed through
- * `groundAnswer` exactly like an extracted candidate, which is what makes a model
- * unable to introduce an ungrounded answer.
+ * There is no bypass. When a model is used, its value is fed through `groundAnswer`
+ * exactly like an extracted candidate (see `selectWithModel` in `./synthesize`),
+ * which is what makes a model unable to introduce an ungrounded answer.
  */
 
 export interface GroundingResult {

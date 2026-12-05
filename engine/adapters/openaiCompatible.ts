@@ -1,9 +1,11 @@
 import type { LLMAdapter, SynthesisClaim, SynthesisRequest, SynthesisResult } from './llm';
 
 /**
- * Optional adapter for an OpenAI-compatible chat endpoint, such as vLLM serving a
- * model on an AMD GPU (ROCm). Nothing in the MVP constructs it: the extractive
- * path stays the default and needs no GPU.
+ * Optional adapter for an OpenAI-compatible chat endpoint, such as a hosted API
+ * (AMD Token Lab) or vLLM serving a model on an AMD GPU (ROCm). The web page never
+ * constructs it. The engine server (`app/engine-server.ts`) and the benchmark
+ * runner (`eval/run.eval.ts`) do, when `WEBSCOUT_LLM_URL` is set. Without it the
+ * extractive path runs alone and needs no GPU.
  *
  * It never throws. Any failure (no server, timeout, bad JSON, a claim citing an
  * unknown evidence id) yields `null` or drops that claim, so the pipeline can
