@@ -13,7 +13,7 @@ npm install
 npm run web
 ```
 
-Open the address it prints. You need Node.js 22.18 or newer (built and tested on Node 24). With no model key, answers are weaker: see [How well does it work](#how-well-does-it-work), and [Ask from the command line](#ask-from-the-command-line) for how to turn a model on.
+Open the address it prints. You need Node.js 22.18 or newer (built and tested on Node 24). With no model key, answers are weaker: see [How well does it work](#how-well-does-it-work). To turn a model on, bring your own key: see [Use your own key](#use-your-own-key).
 
 ## How it works
 
@@ -45,7 +45,7 @@ What happens when the model step does not give a value:
 
 ## How well does it work
 
-A small test of our own: 36 questions in `eval/questions.jsonl`. 33 have an answer and 3 do not. Both runs below used the same code (commit `2d1703d`) and live pages on 2026-12-05, one after the other. The model is the only change between them.
+A small test of my own: 36 questions in `eval/questions.jsonl`. 33 have an answer and 3 do not. Both runs below used the same code (commit `2d1703d`) and live pages on 2026-12-05, one after the other. The model is the only change between them.
 
 | Run | Right (of 33) | Wrong answers given (of 36) | "Not sure" right (of 3) | Median time |
 |---|---|---|---|---|
@@ -56,7 +56,7 @@ The model lifts the right answers from 6 to 24. Wrong answers fall from 21 to no
 
 Earlier runs on 2026-11-29, made while the retrieval code was still changing, gave 24, 26 and 25 right with the same model. Treat 24 as about right, not exact: live pages change, and a run can move by a few questions.
 
-The saved reports are in `eval/results/`, and `eval/README.md` lists every run, including a larger model (Qwen3.8-27B: 20 right, 5 wrong answers, slower). `node eval/rescore.ts` prints the numbers from the files. To run the test yourself, use `npm run eval` and read `eval/README.md` first. This is a sanity check on questions we wrote ourselves, not a published benchmark.
+The saved reports are in `eval/results/`, and `eval/README.md` lists every run, including a larger model (Qwen3.8-27B: 20 right, 5 wrong answers, slower). `node eval/rescore.ts` prints the numbers from the files. To run the test yourself, use `npm run eval` and read `eval/README.md` first. This is a sanity check on questions I wrote myself, not a published benchmark.
 
 ## Run it
 
@@ -134,7 +134,7 @@ npm run ask -- "Who painted the Mona Lisa?"
 
 WebScout checks the endpoint first. If the check fails, it says why and runs without the model. With no key at all, the engine still runs, with weaker answers. `npm run ask` and `npm run web` need Node 22.18 or newer.
 
-These settings control the model. They work for `npm run web`, for `npm run ask` and for the engine server below.
+These settings control the model and its time limits. They work for `npm run web`, for `npm run ask` and for the engine server below. To use a key of your own, see the next section.
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -142,6 +142,49 @@ These settings control the model. They work for `npm run web`, for `npm run ask`
 | `WEBSCOUT_LLM_URL` | Base URL of an OpenAI-compatible endpoint. The engine server needs it to use a model. `npm run web` and `npm run ask` fill in AMD Token Lab when only a key is set. | not set |
 | `WEBSCOUT_MODEL` | Model name at that endpoint. | `MiniCPM5-2B` for `npm run web` and `npm run ask` on Token Lab, `openbmb/MiniCPM5-2B` in the engine server |
 | `WEBSCOUT_LLM_TIMEOUT_MS` | Time limit for the model call. | `12000` |
+| `WEBSCOUT_BUDGET_MS` | Time limit for one whole run. The web page stops waiting after 35 seconds. | `24000` |
+
+### Use your own key
+
+You do not need my key. The model step works with a key and an endpoint of your own.
+
+1. **Get a key.** I used a free key from [AMD Token Lab](https://notebooks.amd.com/tokenlab). WebScout speaks the OpenAI chat format, so other servers such as vLLM, Ollama or a hosted API may work. I only tested Token Lab, so another server may need a fix. WebScout also asks the server for its model list (`GET /models`) before it uses the model, so the server needs that route too.
+
+2. **Set it.** For a Token Lab key, the key alone is enough. For any other server, set the address and the model name too. In PowerShell:
+
+   ```powershell
+   $env:WEBSCOUT_LLM_KEY = "your-key-here"
+   $env:WEBSCOUT_LLM_URL = "https://your-server.example/v1"   # not needed for a Token Lab key
+   $env:WEBSCOUT_MODEL = "your-model-name"                     # not needed for a Token Lab key
+   npm run web
+   ```
+
+3. **Keep it for next time.** Those lines last only for that terminal. To keep the key, save it once in your user environment, then open a new terminal:
+
+   | System | Command |
+   |---|---|
+   | Windows | `setx WEBSCOUT_LLM_KEY "your-key-here"` |
+   | macOS or Linux | add `export WEBSCOUT_LLM_KEY="your-key-here"` to `~/.zshrc` or `~/.bashrc` |
+
+   WebScout reads the key from the environment only. It does not read a `.env` file, and it never writes the key to a file or sends it to the page. Any program you run can read your environment, so use a key you can revoke, and never put it in a file inside this folder.
+
+**Will a stronger model give stronger results?** Maybe, so measure it. In my test the model lifted the score from 6 to 24 of 33. A bigger model is not automatically better. The larger one I tried, Qwen3.8-27B, scored 20 and gave 5 wrong answers in my first round of runs (MiniCPM5-2B scored 24 then), and it was slower. A slow model can also run out of the time WebScout gives it: 12 seconds for the model call and 24 seconds for the whole run. You can raise `WEBSCOUT_LLM_TIMEOUT_MS` and `WEBSCOUT_BUDGET_MS`, but the web page stops waiting after 35 seconds, so keep the run limit under 30000 (30 seconds).
+
+To measure your own key on the same 36 questions, set all three variables. This test does not use the Token Lab shortcut: with only a key it runs with no model. It makes about 36 model calls and takes about 7 minutes.
+
+```powershell
+$env:WEBSCOUT_LLM_URL = "https://your-server.example/v1"
+$env:WEBSCOUT_MODEL = "your-model-name"
+$env:WEBSCOUT_LLM_KEY = "your-key-here"
+$env:EVAL_PACE_MS = "5000"
+$env:EVAL_OUT = "my-model"
+npm run eval
+node eval/rescore.ts
+```
+
+The report is saved as `eval/results/my-model.json`, so you can compare it with the others later. `node eval/rescore.ts` prints one line for every saved report.
+
+If the model step fails (a wrong key, a busy server, a slow model), the run does not crash. WebScout keeps a number, date, version or table cell it already found, or says "not sure", and the trace on the page says why.
 
 ### Run the engine server yourself
 
@@ -180,7 +223,12 @@ The server has three routes: `GET /healthz` (is it up, and which model), `POST /
 - **The local engine only works on this computer.** It listens on 127.0.0.1 and is meant for you, not for a public website. A hosted version would need its own guard against abuse.
 - **Only HTML and plain text.** Pages that need JavaScript to show their content are not read. PDFs are skipped.
 - **Search is Wikimedia first.** DuckDuckGo is a spare and may be blocked on some networks. For any other site, give a start URL.
-- **The AMD AI League Match 4 image was not finished in time.** The ROCm container files (`Dockerfile.competition`, `deploy/build-image.sh`, `app/model_server.py`) are written but have never been built or run. The model step has only been tested through a hosted API (AMD Token Lab).
+- **My limits.** I built this on a laptop with no AMD or NVIDIA GPU and a connection that cannot carry big downloads, and I used no paid API. So:
+  - I tested the model step only through AMD Token Lab, with two models (MiniCPM5-2B and Qwen3.8-27B). I never ran a model on my own computer or on an AMD GPU.
+  - The Token Lab key I used is free and limited. [One write-up](https://dev.to/gde/cant-beat-free-gemma-4-31b-on-amd-token-lab-with-a-local-chat-page-and-an-adk-agent-c5b), dated 2026-11-13, lists 10 points, a 30-day access period (extendable once by 15 days) and 20 requests a minute per key. My key may have run out by the time you read this, and the terms may have changed, so check the [Token Lab page](https://notebooks.amd.com/tokenlab).
+  - So the model numbers in this README can be repeated only with a key of your own. The saved reports in `eval/results/` stay as the record. See [Use your own key](#use-your-own-key).
+- **The web page does not keep results.** Reloading it clears the answer. To keep one, run `python app/app.py` (it saves a JSON file, see above) or `npm run eval` (it saves a report).
+- **The AMD AI League Match 4 image was not finished in time.** The ROCm container files (`Dockerfile.competition`, `deploy/build-image.sh`, `app/model_server.py`) are written but have never been built or run.
 
 ## Deploy
 
