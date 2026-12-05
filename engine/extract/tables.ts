@@ -10,7 +10,7 @@ import { sectionIndex } from './sections';
  * prose, and a bare cell value ("640 Gbit/s") is not verifiable evidence on its
  * own: the reviewer needs to know which row and which column it was read from.
  * Every table candidate therefore carries `rowHeader` and `columnHeader` in its
- * locator, which is exactly what the assessment asks a table answer to report.
+ * locator, which is what a table answer needs to report.
  */
 
 interface Cell {

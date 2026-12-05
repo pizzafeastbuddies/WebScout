@@ -23,8 +23,8 @@ function isTyped(answerType: AnswerType): boolean {
  * This is the difference between "we found an answer" and "we found a page that
  * talks about roughly this". Without a floor, any sentence would be a candidate for
  * any question, and the engine would answer everything — including questions whose
- * answer is simply not on the page, which is precisely the failure the assessment
- * penalises most.
+ * answer is simply not on the page, which is the worst failure for this tool: a
+ * confident answer that is not there.
  *
  * The floor scales with the question: half its keywords, but never fewer than two
  * and never more than the question actually has. A question that names its subject

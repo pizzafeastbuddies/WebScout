@@ -3,7 +3,7 @@
  *
  * All of them are pure string functions with no runtime-specific behaviour, which
  * is what lets ranking, matching and grounding behave identically in the browser,
- * in Deno and in Node. Nothing here reads a clock, so two runs over the same
+ * and in Node. Nothing here reads a clock, so two runs over the same
  * fixtures score candidates in exactly the same order.
  */
 

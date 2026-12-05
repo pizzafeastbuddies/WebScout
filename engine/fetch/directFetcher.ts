@@ -16,9 +16,9 @@ import type { Fetcher } from './fetcher';
  *   - no credentials, and no throwing: every failure is returned as a value.
  *
  * Note it can only work where the *server* allows cross-origin reads. In a browser
- * that is a small set of CORS-enabled hosts (Wikimedia among them); for the open
- * web the same class runs inside the Supabase Edge Function, where no such
- * restriction applies. The pipeline cannot tell the difference.
+ * that is a small set of CORS-enabled hosts (Wikimedia among them). In Node, as in
+ * the engine server, no such restriction applies. The pipeline cannot tell the
+ * difference.
  */
 
 export interface DirectFetcherOptions {

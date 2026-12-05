@@ -8,8 +8,8 @@ import { runRetrieval } from '../run/pipeline';
 /**
  * The pipeline's own test suite.
  *
- * Every case runs against fixtures, so the suite needs no network, no Supabase and
- * no credentials — the same guarantee the assessment demands of the engine. The
+ * Every case runs against fixtures, so the suite needs no network and no
+ * credentials. The
  * pages below are written by hand so the suite asserts *specific* behaviour (a row
  * header, a JSON pointer, a conflict) rather than whatever a live site happens to
  * contain today.

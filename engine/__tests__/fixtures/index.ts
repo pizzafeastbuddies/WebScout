@@ -10,10 +10,8 @@ import tablePageHtml from './table-page.html?raw';
  * strings rather than paths.
  *
  * NOTE: this directory is test harness, not engine runtime. It is the one place
- * under `engine/` allowed to use build-tool-specific syntax (`?raw`), and the
- * Edge Function bundle must exclude `engine/__tests__/` when the engine is synced
- * into it (task 4). Everything the engine actually ships lives outside this folder
- * and uses only standard web APIs.
+ * under `engine/` allowed to use build-tool-specific syntax (`?raw`). Everything the
+ * engine actually ships lives outside this folder and uses only standard web APIs.
  */
 
 /**

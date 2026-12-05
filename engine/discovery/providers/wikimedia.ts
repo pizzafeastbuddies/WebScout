@@ -6,9 +6,8 @@ import type { SearchProvider, SearchProviderId } from '../search';
  * MediaWiki search — the engine's primary discovery provider.
  *
  * Chosen because it is keyless and CORS-enabled, which matters more than it
- * sounds: it means a real, working discovery path exists in the browser *before*
- * Supabase is connected and before any secret is involved. The whole MVP can run
- * with no credentials and no paid API, which is a hard requirement of the brief.
+ * sounds: it means a real, working discovery path exists in the browser, with no
+ * credentials and no paid API.
  *
  * Soft by contract: a rate-limited, blocked or unparseable response resolves to an
  * empty array. Discovery failing leads to a typed abstention, never a crash.
