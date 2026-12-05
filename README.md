@@ -53,6 +53,7 @@ Built and tested on Node 24.
 ```bash
 npm install
 npm run dev         # the web page, at http://localhost:3000
+npm run ask         # ask a sample question from the command line
 npm test            # engine tests
 npm run typecheck   # type check
 npm run test:app    # Python tests for app/app.py
@@ -66,9 +67,55 @@ Try these in the web page:
 
 The web page runs the engine inside the browser and does not use a model.
 
-## Ask with a model (command line)
+## Ask from the command line
 
-To add a model, run the engine as a small local server and ask it from the command line.
+One command builds the engine, starts it on this computer, asks your question, prints the answer and its sources, and stops the engine:
+
+```bash
+npm run ask -- "Who painted the Mona Lisa?"
+```
+
+Leave the question out to try a sample. Options go after the question:
+
+| Option | What it does |
+|---|---|
+| `--url https://example.org/page` | Read only this page. |
+| `--no-model` | Do not use a model, even if a key is set. |
+| `--help` | Show the help text. |
+
+Example output:
+
+```text
+Question: Who painted the Mona Lisa?
+Model:    MiniCPM5-2B at AMD Token Lab
+Working. This can take up to 25 seconds.
+
+Answer:   Leonardo da Vinci
+Source:   https://en.wikipedia.org/wiki/Two%E2%80%93Mona_Lisa_theory
+Time:     13.3 s
+```
+
+The model turns on when `WEBSCOUT_LLM_KEY` is set. With only a key, WebScout uses [AMD Token Lab](https://notebooks.amd.com/tokenlab) (sign-in needed) and the model `MiniCPM5-2B`. In PowerShell:
+
+```powershell
+$env:WEBSCOUT_LLM_KEY = "your-key-here"   # keep keys out of git
+npm run ask -- "Who painted the Mona Lisa?"
+```
+
+WebScout checks the endpoint first. If the check fails, it says why and runs without the model. With no key at all, the engine still runs, with weaker answers. `npm run ask` needs Node 22.18 or newer.
+
+These settings control the model. They work for `npm run ask` and for the engine server below.
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `WEBSCOUT_LLM_KEY` | API key, if the endpoint needs one. | none |
+| `WEBSCOUT_LLM_URL` | Base URL of an OpenAI-compatible endpoint. The engine server needs it to use a model. `npm run ask` fills in AMD Token Lab when only a key is set. | not set |
+| `WEBSCOUT_MODEL` | Model name at that endpoint. | `MiniCPM5-2B` for `npm run ask` on Token Lab, `openbmb/MiniCPM5-2B` in the engine server |
+| `WEBSCOUT_LLM_TIMEOUT_MS` | Time limit for the model call. | `12000` |
+
+### Run the engine server yourself
+
+`app/app.py` is the contest entry point. It asks a running engine server and writes a JSON file with `answer` and `source_urls`.
 
 1. Build the server:
 
@@ -76,7 +123,7 @@ To add a model, run the engine as a small local server and ask it from the comma
    npm run build:server
    ```
 
-2. Point it at an OpenAI-compatible endpoint and start it. This example uses [AMD Token Lab](https://notebooks.amd.com/tokenlab) (sign-in needed). In PowerShell:
+2. Start it, pointed at an OpenAI-compatible endpoint. In PowerShell:
 
    ```powershell
    $env:WEBSCOUT_LLM_URL = "https://api.tokenlab.amd.com/v1"
@@ -94,13 +141,6 @@ To add a model, run the engine as a small local server and ask it from the comma
    ```
 
    This prints the answer and writes `out/demo_output.json` with two fields, `answer` and `source_urls`.
-
-| Variable | Meaning | Default |
-|---|---|---|
-| `WEBSCOUT_LLM_URL` | Base URL of the endpoint. The model step is off when this is not set. | not set |
-| `WEBSCOUT_MODEL` | Model name at that endpoint. | `openbmb/MiniCPM5-2B` |
-| `WEBSCOUT_LLM_KEY` | API key, if the endpoint needs one. | none |
-| `WEBSCOUT_LLM_TIMEOUT_MS` | Time limit for the model call. | `12000` |
 
 ## Limits and status
 
@@ -121,7 +161,7 @@ To add a model, run the engine as a small local server and ask it from the comma
 | `engine/` | The answer pipeline, in TypeScript. It runs in the browser and in Node. |
 | `engine/__tests__/` | Tests and sample pages. |
 | `src/` | The React web page. |
-| `app/` | The command-line client (`app.py`), the engine server, and the contest container's model server. |
+| `app/` | The one-command demo (`ask.ts`), the contest client (`app.py`), the engine server, and the contest container's model server. |
 | `eval/` | The 36-question test, its scorer, and saved reports. |
 | `deploy/` | nginx config, and the AMD GPU (ROCm) guide and scripts. |
 
