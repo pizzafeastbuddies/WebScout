@@ -1,6 +1,6 @@
 import { OPTION_BOUNDS } from '../../engine/contract/internal';
 import type { Example } from '../lib/display';
-import type { SourceMode } from '../lib/engineClient';
+import { describeEngine, type EngineStatus, type SourceMode } from '../lib/engineClient';
 import { ChevronDownIcon, SearchIcon } from './icons';
 
 export interface QueryPanelValues {
@@ -19,6 +19,8 @@ interface QueryPanelProps {
   running: boolean;
   examples: Example[];
   onUseExample: (example: Example) => void;
+  /** Whether the engine server that gave out this page is there, and which model it has. */
+  engine: EngineStatus;
 }
 
 const FIELD =
@@ -28,7 +30,7 @@ const FIELD =
 
 const LABEL = 'block text-xs font-semibold uppercase tracking-wider text-muted-foreground';
 
-export function QueryPanel({ values, onChange, onSubmit, running, examples, onUseExample }: QueryPanelProps) {
+export function QueryPanel({ values, onChange, onSubmit, running, examples, onUseExample, engine }: QueryPanelProps) {
   const canSubmit = values.question.trim().length > 0 && !running;
 
   return (
@@ -81,11 +83,12 @@ export function QueryPanel({ values, onChange, onSubmit, running, examples, onUs
         <div className="mt-5 space-y-2">
           <fieldset>
             <legend className={LABEL}>Sources</legend>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
               {(
                 [
                   { value: 'demo', title: 'Saved page snapshots', note: 'Offline set — always works' },
-                  { value: 'live', title: 'The live web', note: 'Bounds by CORS in the browser' },
+                  { value: 'live', title: 'The live web', note: 'Limited by browser rules (CORS)' },
+                  { value: 'engine', title: 'The local engine', note: describeEngine(engine) },
                 ] as const
               ).map((option) => (
                 <label

@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url';
  * no download. The engine runs from the bundle that `npm run build:server` writes.
  */
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_BUNDLE = resolve(ROOT, 'dist-server', 'engine-server.mjs');
+export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const DEFAULT_BUNDLE = resolve(ROOT, 'dist-server', 'engine-server.mjs');
 
 export const TOKEN_LAB_URL = 'https://api.tokenlab.amd.com/v1';
 export const TOKEN_LAB_MODEL = 'MiniCPM5-2B';
@@ -217,7 +217,7 @@ const REASONS: Record<string, string> = {
   engine_error: 'The engine hit an error.',
 };
 
-function row(label: string, value: string): string {
+export function row(label: string, value: string): string {
   return (label ? `${label}:` : '').padEnd(10) + value + '\n';
 }
 
@@ -233,7 +233,7 @@ export function formatAnswer(payload: EnginePayload): string {
 
 // ---- running the engine ------------------------------------------------------
 
-interface Engine {
+export interface Engine {
   child: ChildProcess;
   /** The last lines the engine wrote to its error output. */
   stderr: () => string;
@@ -247,20 +247,22 @@ function sleep(ms: number): Promise<void> {
   return new Promise((done) => setTimeout(done, ms));
 }
 
-/** Asks the system for a free port on this computer only. */
-function freePort(): Promise<number> {
-  return new Promise((done, fail) => {
-    const probe = createServer();
-    probe.once('error', fail);
-    probe.listen(0, '127.0.0.1', () => {
-      const address = probe.address();
-      const port = typeof address === 'object' && address ? address.port : 0;
-      probe.close(() => (port ? done(port) : fail(new Error('no free port'))));
+/** Asks the system for a free port on this computer only. A preferred port is used when it is free. */
+export function freePort(preferred?: number): Promise<number> {
+  const listenOn = (wanted: number) =>
+    new Promise<number>((done, fail) => {
+      const probe = createServer();
+      probe.once('error', fail);
+      probe.listen(wanted, '127.0.0.1', () => {
+        const address = probe.address();
+        const port = typeof address === 'object' && address ? address.port : 0;
+        probe.close(() => (port ? done(port) : fail(new Error('no free port'))));
+      });
     });
-  });
+  return preferred ? listenOn(preferred).catch(() => listenOn(0)) : listenOn(0);
 }
 
-function startEngine(bundle: string, env: NodeJS.ProcessEnv): Engine {
+export function startEngine(bundle: string, env: NodeJS.ProcessEnv): Engine {
   const child = spawn(process.execPath, [bundle], { env, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
   let stderr = '';
   let failed = false;
@@ -280,7 +282,7 @@ function startEngine(bundle: string, env: NodeJS.ProcessEnv): Engine {
   };
 }
 
-async function waitUntilReady(base: string, engine: Engine, waitMs: number): Promise<boolean> {
+export async function waitUntilReady(base: string, engine: Engine, waitMs: number): Promise<boolean> {
   const deadline = Date.now() + waitMs;
   while (Date.now() < deadline && !engine.gone()) {
     try {
@@ -310,7 +312,7 @@ async function askEngine(base: string, question: string, startUrl: string | unde
   return payload;
 }
 
-async function stopEngine(engine: Engine): Promise<void> {
+export async function stopEngine(engine: Engine): Promise<void> {
   if (engine.gone()) {
     return;
   }
@@ -327,6 +329,56 @@ function explain(error: unknown): string {
     return 'The engine took too long to answer.';
   }
   return error instanceof Error ? error.message : 'Something went wrong.';
+}
+
+// ---- the model, and the engine's settings -----------------------------------------
+
+/**
+ * Picks the model, checks its endpoint, and prints the "Model:" line. When the check
+ * fails it says why and goes on without the model.
+ */
+export async function prepareModel(
+  env: NodeJS.ProcessEnv,
+  noModel: boolean,
+  deps: Pick<Deps, 'fetchModel' | 'modelCheckMs'>,
+  out: (text: string) => void,
+): Promise<ModelChoice> {
+  let model = chooseModel(env, noModel);
+  if (model.use && model.url) {
+    const problem = await checkModel(model.url, env.WEBSCOUT_LLM_KEY?.trim(), model.model, deps.fetchModel, deps.modelCheckMs);
+    if (problem) {
+      out(`Model check failed: ${problem}.\n`);
+      model = { use: false, label: 'none (the check failed, so answers are weaker)' };
+    }
+  }
+  out(row('Model', model.label));
+  if (model.hint) {
+    out(row('', model.hint));
+  }
+  return model;
+}
+
+/**
+ * The environment for the engine process: this one's, plus the port and the model.
+ * When no model is used, an endpoint left in the environment is removed, so the
+ * engine does not turn it on by itself.
+ */
+export function engineSettings(
+  env: NodeJS.ProcessEnv,
+  model: ModelChoice,
+  port: number,
+  extra: NodeJS.ProcessEnv = {},
+): NodeJS.ProcessEnv {
+  const settings: NodeJS.ProcessEnv = { ...env, ...extra, WEBSCOUT_PORT: String(port) };
+  if (model.use && model.url) {
+    settings.WEBSCOUT_LLM_URL = model.url;
+    if (model.model) {
+      settings.WEBSCOUT_MODEL = model.model;
+    }
+  } else {
+    delete settings.WEBSCOUT_LLM_URL;
+  }
+  return settings;
 }
 
 // ---- the whole command -------------------------------------------------------
@@ -368,31 +420,10 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv, deps
 
   out(row('Question', options.question));
 
-  let model = chooseModel(env, options.noModel);
-  if (model.use && model.url) {
-    const problem = await checkModel(model.url, env.WEBSCOUT_LLM_KEY?.trim(), model.model, deps.fetchModel, deps.modelCheckMs);
-    if (problem) {
-      out(`Model check failed: ${problem}.\n`);
-      model = { use: false, label: 'none (the check failed, so answers are weaker)' };
-    }
-  }
-  out(row('Model', model.label));
-  if (model.hint) {
-    out(row('', model.hint));
-  }
+  const model = await prepareModel(env, options.noModel, deps, out);
 
   const port = await freePort();
-  const engineEnv: NodeJS.ProcessEnv = { ...env, WEBSCOUT_PORT: String(port) };
-  if (model.use && model.url) {
-    engineEnv.WEBSCOUT_LLM_URL = model.url;
-    if (model.model) {
-      engineEnv.WEBSCOUT_MODEL = model.model;
-    }
-  } else {
-    delete engineEnv.WEBSCOUT_LLM_URL;
-  }
-
-  const engine = startEngine(bundle, engineEnv);
+  const engine = startEngine(bundle, engineSettings(env, model, port));
   // If this program is stopped from outside, do not leave the engine running.
   const onExit = () => engine.child.kill();
   const onInterrupt = () => process.exit(130);

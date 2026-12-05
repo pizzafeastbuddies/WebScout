@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RetrievalResponse } from '../engine/contract/internal';
 import { AnswerCard } from './components/AnswerCard';
 import { EvidenceList } from './components/EvidenceList';
@@ -7,8 +7,8 @@ import { QueryPanel, type QueryPanelValues } from './components/QueryPanel';
 import { SourcesPanel } from './components/SourcesPanel';
 import { DEMO_SNAPSHOT_NOTE } from './lib/demoFixtures';
 import { buildTimeline, describeAbstention, evidenceSummary, type Example } from './lib/display';
-import { runQuery } from './lib/engineClient';
-import { DEMO_EXAMPLES, LIVE_EXAMPLES } from './lib/examples';
+import { checkEngine, EngineServerError, runQuery, type EngineStatus } from './lib/engineClient';
+import { DEMO_EXAMPLES, ENGINE_EXAMPLES, LIVE_EXAMPLES } from './lib/examples';
 
 type Status = 'idle' | 'running' | 'done';
 
@@ -28,10 +28,34 @@ export default function App() {
   const [status, setStatus] = useState<Status>('idle');
   const [result, setResult] = useState<RetrievalResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [engine, setEngine] = useState<EngineStatus>({ state: 'checking' });
+  // Set once the person picks a source mode, so finding the engine never changes their choice.
+  const pickedMode = useRef(false);
+
+  const refreshEngine = useCallback(async () => {
+    const found = await checkEngine();
+    setEngine(found);
+    return found;
+  }, []);
+
+  // When this page was given out by the engine (`npm run web`), start in engine mode.
+  useEffect(() => {
+    let current = true;
+    void refreshEngine().then((found) => {
+      if (current && found.state === 'connected' && !pickedMode.current) {
+        setValues((existing) => ({ ...existing, mode: 'engine' }));
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [refreshEngine]);
 
   const running = status === 'running';
   const hasRun = status === 'done' && (result !== null || error !== null);
-  const examples = values.mode === 'demo' ? DEMO_EXAMPLES : LIVE_EXAMPLES;
+  const examples = values.mode === 'demo' ? DEMO_EXAMPLES : values.mode === 'engine' ? ENGINE_EXAMPLES : LIVE_EXAMPLES;
+  // The saved pages have made-up addresses. Every other source has real ones, so links work.
+  const linkable = values.mode !== 'demo';
   const timeline = useMemo(() => (result ? buildTimeline(result.trace) : []), [result]);
 
   const announcement = useMemo(() => {
@@ -52,6 +76,12 @@ export default function App() {
   }, [running, error, result]);
 
   function handleChange(patch: Partial<QueryPanelValues>) {
+    if (patch.mode !== undefined) {
+      pickedMode.current = true;
+      if (patch.mode === 'engine') {
+        void refreshEngine();
+      }
+    }
     setValues((current) => ({ ...current, ...patch }));
   }
 
@@ -83,10 +113,17 @@ export default function App() {
         values.mode,
       );
       setResult(response);
-    } catch {
-      // The engine is built never to throw, so reaching here means something
-      // outside it failed. Say so plainly rather than showing the raw error.
-      setError('That run stopped unexpectedly. Nothing was saved — try again, or switch the source mode.');
+    } catch (failure) {
+      if (failure instanceof EngineServerError) {
+        // The message is already written for the person. Look again, so the source
+        // list shows whether the engine is still there.
+        setError(failure.message);
+        void refreshEngine();
+      } else {
+        // The engine is built never to throw, so reaching here means something
+        // outside it failed. Say so plainly rather than showing the raw error.
+        setError('That run stopped unexpectedly. Nothing was saved — try again, or switch the source mode.');
+      }
     } finally {
       setStatus('done');
     }
@@ -116,6 +153,7 @@ export default function App() {
             running={running}
             examples={examples}
             onUseExample={handleUseExample}
+            engine={engine}
           />
 
           {/* One polite live region for the whole result, rather than several noisy ones. */}
@@ -157,14 +195,15 @@ export default function App() {
                   </h2>
                   <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
                     A browser can only read pages that explicitly allow it, and most sites don&rsquo;t — so a live run
-                    here reaches a small set of hosts and reports the rest as unreachable. Server-side retrieval
-                    removes that limit; it is the next piece of work, and the engine needs no changes for it.
+                    here reaches a small set of hosts and reports the rest as unreachable. The local engine has no such
+                    limit: run <code className="font-mono">npm run web</code>, open the address it prints, and choose
+                    &ldquo;The local engine&rdquo;.
                   </p>
                 </section>
               ) : null}
 
-              <EvidenceList evidence={result.evidence} linkable={values.mode === 'live'} />
-              <SourcesPanel sources={result.sources} linkable={values.mode === 'live'} />
+              <EvidenceList evidence={result.evidence} linkable={linkable} />
+              <SourcesPanel sources={result.sources} linkable={linkable} />
 
               {values.mode === 'demo' ? (
                 <p className="px-1 text-xs leading-relaxed text-muted-foreground">{DEMO_SNAPSHOT_NOTE}</p>
@@ -175,9 +214,9 @@ export default function App() {
 
         <footer className="mt-12 border-t border-border/40 pt-5">
           <p className="text-xs leading-relaxed text-muted-foreground">
-            An answer is only returned if the exact string can be found again in the page it cites. This web page runs
-            without a language model. The command-line engine can add one, and the value it picks goes through the same
-            check.
+            An answer is only returned if the exact string can be found again in the page it cites. The first two
+            sources run in this browser, without a language model. The local engine can use one, and the value it picks
+            goes through the same check.
           </p>
         </footer>
       </div>
