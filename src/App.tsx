@@ -175,8 +175,9 @@ export default function App() {
 
         <footer className="mt-12 border-t border-border/40 pt-5">
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Deterministic and extractive: no language model, no API key, no credentials. An answer is only returned if
-            the exact string can be found again in the page it cites.
+            An answer is only returned if the exact string can be found again in the page it cites. This web page runs
+            without a language model. The command-line engine can add one, and the value it picks goes through the same
+            check.
           </p>
         </footer>
       </div>
