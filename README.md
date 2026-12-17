@@ -1,5 +1,7 @@
 # WebScout
 
+![Made for AMD AI League Match 4](https://img.shields.io/badge/Made%20for-AMD--AI--League--Match--4-ED1C24)
+
 WebScout answers a question from web pages. It shows the evidence and the sources. When the pages do not hold a good answer, it says "not sure" instead of guessing.
 
 It works like retrieval-augmented question answering, with one difference: the language model never writes the answer. It can only pick a value from text the engine already retrieved, and the engine checks that value against the page. Without a model the engine still runs, with weaker results.
